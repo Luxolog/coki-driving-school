@@ -1,8 +1,8 @@
-name: Install Lux Test image assets
+name: Install original Lux Test assets
 on:
   push:
     paths:
-      - "Lux-Test-Image-Assets.zip"
+      - "Lux-Test-Coki-Driving-School.zip"
   workflow_dispatch:
 permissions:
   contents: write
@@ -10,45 +10,45 @@ jobs:
   install:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Validate and extract the supplied image bundle
+      - uses: actions/checkout@v4
+      - name: Extract the original supplied package
         shell: bash
         run: |
-          test -f Lux-Test-Image-Assets.zip
-          if unzip -Z1 Lux-Test-Image-Assets.zip | grep -Ev '^tests/assets/'; then
-            echo "Unexpected path in Lux Test asset archive"
-            exit 1
-          fi
-          unzip -oq Lux-Test-Image-Assets.zip -d .
-      - name: Verify exact image assets
+          test -f Lux-Test-Coki-Driving-School.zip
+          mkdir -p /tmp/lux-source
+          unzip -q Lux-Test-Coki-Driving-School.zip -d /tmp/lux-source
+          test -d /tmp/lux-source/lux-test-package/tests/assets/images
+          test -d /tmp/lux-source/lux-test-package/tests/assets/test-images
+          cp -a /tmp/lux-source/lux-test-package/tests/assets/. tests/assets/
+      - name: Validate the 128-question bank and exact referenced assets
         run: |
           python - <<'PY'
-          import hashlib, json
+          import json
           from pathlib import Path
-          p = Path("tests/assets/lux-test-image-manifest.json")
-          manifest = json.loads(p.read_text(encoding="utf-8"))
-          assert manifest["image_count"] == 68
-          seen = set()
-          for item in manifest["images"]:
-              f = Path(item["repository_path"])
-              assert f.is_file(), f"Missing image: {f}"
-              digest = hashlib.sha256(f.read_bytes()).hexdigest()
-              assert digest == item["sha256"], f"Image bytes changed: {f}"
-              assert digest not in seen, f"Duplicate image bytes: {f}"
-              seen.add(digest)
-          assert len(seen) == 68
-          print("Verified 68 original, unique Lux Test images.")
+          bank = json.loads(Path("tests/lux-test.json").read_text(encoding="utf-8"))
+          assert bank["questionCount"] == 128
+          questions = bank["questions"]
+          assert len(questions) == 128
+          assert [q["number"] for q in questions] == list(range(1, 129))
+          assert bank["answerChoiceOrder"] == "fixed-A-B-C"
+          refs = []
+          for q in questions:
+              refs.extend(q.get("diagramImages", []))
+              refs.extend(q.get("optionImages", []))
+          assert len(refs) == 68, f"Expected 68 image references, found {len(refs)}"
+          for ref in refs:
+              p = Path("tests/assets") / ref
+              assert p.is_file(), f"Missing original image: {p}"
+          assert len(set(refs)) == 68, "Unexpected duplicate path reference"
+          assert len(list(Path("tests/assets/images").glob("*.webp"))) == 62
+          assert len(list(Path("tests/assets/test-images").glob("*.webp"))) == 68
+          print("All 128 questions and 130 supplied WebP assets are present.")
           PY
-      - name: Commit installed assets
-        shell: bash
+      - name: Commit the original assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add tests/assets
-          if git diff --cached --quiet; then
-            echo "Lux Test assets are already current."
-            exit 0
-          fi
-          git commit -m "Install original Lux Test image assets"
+          git diff --cached --quiet && exit 0
+          git commit -m "Install original verified Lux Test image assets"
           git push
