@@ -53,8 +53,8 @@ function landing(){
 }
 function imagePath(path){
  if(!path)return '';
- const name=path.replace(/^\.\/images\//,'');
- return './k53-beta-test/images/'+name.replace(/\.(png|jpe?g)$/i,'.webp');
+ const name=path.split('/').pop().replace(/\.(png|jpe?g)$/i,'.webp');
+ return '/coki-driving-school/tests/k53-beta-test/images/'+encodeURIComponent(name);
 }
 function render(){
  const q=ordered[index],chosen=answers[q.number]||'',correct=key.answers[String(q.number)];
