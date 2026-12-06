@@ -34,7 +34,7 @@ const ATTEMPT_KEY='coki_beta_attempts';
 let bank,studentId='',startedAt='',order=[],answers={},index=0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const assetUrl=path=>'./assets/'+String(path).split('/').map(encodeURIComponent).join('/');
-const shuffle=items=>{const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
 try{const r=await fetch('./lux-test.json',{cache:'no-store'});if(!r.ok)throw Error('Question data could not be loaded');bank=await r.json();if(bank.questionCount!==128||bank.questions?.length!==128)throw Error('Lux Test must contain exactly 128 questions')}catch(e){app.innerHTML='<h1>Lux Test unavailable</h1><div class="notice error">'+esc(e.message)+'</div>';return}
 const imagePaths=[...new Set(bank.questions.flatMap(q=>[...(q.diagramImages||[]),...Object.values(q.optionImages||{})]))];
 async function verifyAssets(){
@@ -47,16 +47,16 @@ async function verifyAssets(){
  return missing;
 }
 function landing(missing=[]){
- app.innerHTML='<div class="eyebrow">Coki K53 learner assessment</div><h1>Lux Test</h1><p class="muted">Complete assessment · 128 questions · Fixed question sequence · Shuffled answer choices on each attempt</p><div class="field"><label for="studentId"><strong>Student ID number</strong></label><input id="studentId" type="text" maxlength="40" autocomplete="off" placeholder="Enter your Coki student ID" value="'+esc(studentId)+'"></div><div class="notice">Answer all 128 questions. You will receive immediate correct/incorrect feedback after each answer. Your final result includes your total score and performance in Road Rules, Road Signs and Vehicle Controls.</div>'+ (missing.length?'<div class="notice error"><strong>Image files are not ready. The test cannot start until all original images are installed.</strong><ul>'+missing.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'<p class="meta">'+imagePaths.length+' unique image files checked · Original proportions preserved · No image cropping or stretching</p>')+'<div class="controls"><button id="start" '+(missing.length?'disabled':'')+'>Start Lux Test</button><a class="btn secondary" href="index.html">Back to Test Centre</a></div>';
+ app.innerHTML='<div class="eyebrow">Coki K53 learner assessment</div><h1>Lux Test</h1><p class="muted">Complete assessment · 128 questions · Fixed question sequence · Fixed A/B/C answer choices</p><div class="field"><label for="studentId"><strong>Student ID number</strong></label><input id="studentId" type="text" maxlength="40" autocomplete="off" placeholder="Enter your Coki student ID" value="'+esc(studentId)+'"></div><div class="notice">Answer all 128 questions. You will receive immediate correct/incorrect feedback after each answer. Your final result includes your total score and performance in Road Rules, Road Signs and Vehicle Controls.</div>'+ (missing.length?'<div class="notice error"><strong>Image files are not ready. The test cannot start until all original images are installed.</strong><ul>'+missing.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'<p class="meta">'+imagePaths.length+' unique image files checked · Original proportions preserved · No image cropping or stretching</p>')+'<div class="controls"><button id="start" '+(missing.length?'disabled':'')+'>Start Lux Test</button><a class="btn secondary" href="index.html">Back to Test Centre</a></div>';
  app.querySelector('#start')?.addEventListener('click',()=>{const v=app.querySelector('#studentId').value.trim();if(!v){app.querySelector('#studentId').focus();return}studentId=v;begin()});
 }
 function begin(){
  answers={};index=0;startedAt=new Date().toISOString();
- order=bank.questions.slice().sort((a,b)=>a.number-b.number).map(q=>({...q,shuffled:shuffle(['A','B','C'].map(letter=>({letter,text:q.options[letter],correct:q.correctAnswer===letter,image:q.optionImages?.['ABC'.indexOf(letter)]||null})))}));
+ order=bank.questions.slice().sort((a,b)=>a.number-b.number);
  render();
 }
 function render(){
- const q=order[index],answer=answers[q.number],answered=!!answer,correct=q.shuffled.find(o=>o.correct);
+ const q=order[index],answer=answers[q.number],answered=!!answer,letters=['A','B','C'],correctLetter=q.correctAnswer;
  app.innerHTML='<div class="eyebrow">Lux Test · Coki K53</div><h1>Question '+(index+1)+' <span class="meta">of 128</span></h1><div class="progress"><span style="width:'+((index+1)/128*100)+'%"></span></div><p class="question" id="question"></p><div class="statements" id="statements" hidden></div><p class="instruction" id="instruction" hidden></p><div class="visuals" id="visuals"></div><p class="meta">'+Object.keys(answers).length+' of 128 answered · Select one answer</p><div class="options" id="options"></div><div id="feedback"></div><div class="controls"><button class="secondary" id="prev" '+(!index?'disabled':'')+'>Previous</button><button id="next" '+(!answered?'disabled':'')+'>'+(index===127?'Submit Lux Test':'Next question')+'</button></div>';
  app.querySelector('#question').textContent=q.text||'';
  if(q.statements?.length){const box=app.querySelector('#statements');box.hidden=false;const ol=document.createElement('ol');ol.type='i';q.statements.forEach(t=>{const li=document.createElement('li');li.textContent=t;ol.append(li)});box.append(ol)}
@@ -64,7 +64,7 @@ function render(){
  const visuals=app.querySelector('#visuals');
  (q.diagramImages||[]).forEach((path,i)=>{const fig=document.createElement('figure');fig.className='visual';const img=document.createElement('img');img.alt='Original question image '+(i+1)+' for question '+q.number;img.loading='eager';img.decoding='async';img.src=assetUrl(path);fig.append(img);visuals.append(fig)});
  const box=app.querySelector('#options');
- q.shuffled.forEach(o=>{
+ letters.forEach(letter=>{\n  const o={letter,text:q.options[letter],correct:correctLetter===letter,image:q.optionImages?.[letter]||null};
   const b=document.createElement('button');b.type='button';b.className='option';
   if(answer===o.letter)b.classList.add('selected');
   if(answered&&o.correct)b.classList.add('correct');
@@ -74,7 +74,7 @@ function render(){
   if(o.image){const img=document.createElement('img');img.alt='Original answer image '+o.letter+' for question '+q.number;img.loading='eager';img.decoding='async';img.src=assetUrl(o.image);body.append(document.createElement('br'),img)}
   b.append(l,body);b.disabled=answered;b.onclick=()=>{answers[q.number]=o.letter;render()};box.append(b);
  });
- if(answered){const fb=document.createElement('div');fb.className='feedback '+(answer===correct.letter?'good':'bad');fb.textContent=answer===correct.letter?'Correct answer. Well done.':'Incorrect. The correct answer is '+correct.letter+': '+correct.text;app.querySelector('#feedback').append(fb)}
+ if(answered){const fb=document.createElement('div');fb.className='feedback '+(answer===correctLetter?'good':'bad');fb.textContent=answer===correct.letter?'Correct answer. Well done.':'Incorrect. The correct answer is '+correctLetter+': '+q.options[correctLetter];app.querySelector('#feedback').append(fb)}
  app.querySelector('#prev').onclick=()=>{if(index>0){index--;render()}};
  app.querySelector('#next').onclick=()=>{if(index<127){index++;render()}else finish()};
 }
