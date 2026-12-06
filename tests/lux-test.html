@@ -55,18 +55,29 @@ function imageSources(path){
  if(!path)return [];
  const original=path.split('/').pop();
  const webp=original.replace(/\.(png|jpe?g)$/i,'.webp');
- const base='/coki-driving-school/tests/k53-beta-test/images/';
- const relative='./k53-beta-test/images/';
+ const encode=s=>s.split('/').map(encodeURIComponent).join('/');
+ const rel='./k53-beta-test/images/';
+ const root='/coki-driving-school/tests/k53-beta-test/images/';
+ const raw='https://raw.githubusercontent.com/Luxolog/coki-driving-school/main/tests/k53-beta-test/images/';
+ // Same-origin paths first; GitHub raw is a final CDN-independent fallback.
  return [
-  base+encodeURIComponent(webp),
-  relative+encodeURIComponent(webp),
-  base+encodeURIComponent(original),
-  relative+encodeURIComponent(original)
+  rel+encode(webp),
+  root+encode(webp),
+  raw+encode(webp),
+  rel+encode(original),
+  root+encode(original),
+  raw+encode(original)
  ];
 }
 function loadQuestionImage(img,path,onFailure){
  const sources=imageSources(path);let i=0;
- img.onerror=()=>{i++;if(i<sources.length){img.src=sources[i]}else if(onFailure){onFailure()}};
+ img.dataset.imageSourceCount=String(sources.length);
+ img.onerror=()=>{
+  i++;
+  if(i<sources.length){img.src=sources[i]}
+  else if(onFailure){onFailure()}
+ };
+ img.onload=()=>{img.dataset.loadedFrom=img.currentSrc||img.src};
  if(sources.length)img.src=sources[0];else if(onFailure)onFailure();
 }
 function render(){
