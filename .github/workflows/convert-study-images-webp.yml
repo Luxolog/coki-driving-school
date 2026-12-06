@@ -36,7 +36,7 @@ jobs:
           if [[ -n "$(git status --porcelain)" ]]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add assets/control-diagrams assets/road-signs
+            git add assets/control-diagrams assets/road-signs tests/k53-beta-test/images
             git add -u
             git commit -m "Optimise Coki study diagrams as WebP"
             git push
