@@ -51,10 +51,23 @@ function landing(){
  app.innerHTML='<div class="eyebrow">Coki K53 learner assessment</div><h1>Lux Test</h1><p class="muted">One complete assessment containing all 128 questions from the supplied test. Questions and answer choices remain in their original order.</p><div class="field"><label for="learner"><strong>Learner name or student ID</strong></label><input id="learner" autocomplete="name" placeholder="Enter learner name or ID"></div><p class="notice">Select one answer for each question. After you answer, the correct option is highlighted in red, matching the supplied answer key.</p><button id="start">Start Lux Test</button><p class="meta">128 questions · Original question sequence · Original image artwork · WebP study images</p>';
  app.querySelector('#start').onclick=start;
 }
-function imagePath(path){
- if(!path)return '';
- const name=path.split('/').pop().replace(/\.(png|jpe?g)$/i,'.webp');
- return '/coki-driving-school/tests/k53-beta-test/images/'+encodeURIComponent(name);
+function imageSources(path){
+ if(!path)return [];
+ const original=path.split('/').pop();
+ const webp=original.replace(/\.(png|jpe?g)$/i,'.webp');
+ const base='/coki-driving-school/tests/k53-beta-test/images/';
+ const relative='./k53-beta-test/images/';
+ return [
+  base+encodeURIComponent(webp),
+  relative+encodeURIComponent(webp),
+  base+encodeURIComponent(original),
+  relative+encodeURIComponent(original)
+ ];
+}
+function loadQuestionImage(img,path,onFailure){
+ const sources=imageSources(path);let i=0;
+ img.onerror=()=>{i++;if(i<sources.length){img.src=sources[i]}else if(onFailure){onFailure()}};
+ if(sources.length)img.src=sources[0];else if(onFailure)onFailure();
 }
 function render(){
  const q=ordered[index],chosen=answers[q.number]||'',correct=key.answers[String(q.number)];
@@ -62,7 +75,7 @@ function render(){
  app.querySelector('#question').textContent=q.text||'';
  if(q.statements&&q.statements.length){const box=app.querySelector('#statements');box.hidden=false;const ol=document.createElement('ol');ol.type='i';q.statements.forEach(t=>{const li=document.createElement('li');li.textContent=t;ol.append(li)});box.append(ol)}
  if(q.instruction){const el=app.querySelector('#instruction');el.hidden=false;el.textContent=q.instruction}
- if(q.image){const visual=app.querySelector('#visual'),img=document.createElement('img');visual.hidden=false;img.alt='Original image for question '+q.number;img.loading='lazy';img.decoding='async';img.src=imagePath(q.image);img.onerror=()=>{visual.innerHTML='<span class="meta">Image unavailable for this question.</span>'};visual.append(img)}
+ if(q.image){const visual=app.querySelector('#visual'),img=document.createElement('img');visual.hidden=false;img.alt='Original image for question '+q.number;img.loading='lazy';img.decoding='async';loadQuestionImage(img,q.image,()=>{visual.innerHTML='<span class="meta">Image unavailable for this question.</span>'});visual.append(img)}
  const box=app.querySelector('#options');
  ['A','B','C'].forEach(letter=>{
   const b=document.createElement('button');b.type='button';b.className='option';
@@ -92,7 +105,7 @@ function renderReview(){
  const q=ordered[index],correct=key.answers[String(q.number)];
  app.innerHTML='<div class="eyebrow">Lux Test · Answer review</div><h1>Question '+(index+1)+' of 128</h1><p class="question"></p><div class="visual" id="visual" hidden></div><div class="options" id="options"></div><div class="controls"><button class="secondary" id="prev" '+(!index?'disabled':'')+'>Previous</button><button id="next">'+(index===127?'Back to results':'Next question')+'</button></div>';
  app.querySelector('.question').textContent=q.text||'';
- if(q.image){const v=app.querySelector('#visual'),img=document.createElement('img');v.hidden=false;img.src=imagePath(q.image);img.alt='Original image for question '+q.number;v.append(img)}
+ if(q.image){const v=app.querySelector('#visual'),img=document.createElement('img');v.hidden=false;img.alt='Original image for question '+q.number;loadQuestionImage(img,q.image,()=>{v.innerHTML='<span class="meta">Image unavailable for this question.</span>'});v.append(img)}
  ['A','B','C'].forEach(letter=>{const b=document.createElement('div');b.className='option'+(letter===correct?' correct':'');const l=document.createElement('span');l.className='letter';l.textContent=letter;const t=document.createElement('span');t.textContent=(q.options&&q.options[letter])||'';b.append(l,t);app.querySelector('#options').append(b)});
  app.querySelector('#prev').onclick=()=>{if(index>0){index--;renderReview()}};
  app.querySelector('#next').onclick=()=>{if(index<127){index++;renderReview()}else finish()};
