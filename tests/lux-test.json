@@ -447,7 +447,7 @@
         "C": "Should disregard the other vehicles and drive on."
       },
       "diagramImages": [
-        "images/Four-Way Roundabout Diagram.webp"
+        "test-images/question-image-14.webp"
       ],
       "optionImages": [],
       "category": "road_rules",
@@ -656,7 +656,7 @@
         "C": "Yield right of way to any vehicle, which crosses any yield line before you."
       },
       "diagramImages": [
-        "images/Minimalist Road Markings Diagram.webp"
+        "test-images/question-image-21.webp"
       ],
       "optionImages": [],
       "category": "road_signs",
@@ -821,7 +821,7 @@
         "C": "100 m"
       },
       "diagramImages": [
-        "images/No Horns Prohibition Icon.webp"
+        "test-images/question-image-30.webp"
       ],
       "optionImages": [],
       "category": "road_signs",
@@ -1118,7 +1118,7 @@
         "C": "Keep in the right lane only."
       },
       "diagramImages": [
-        "images/Blue Circular Down-Right Arrow Sign.webp"
+        "test-images/question-image-39.webp"
       ],
       "optionImages": [],
       "category": "road_signs",
