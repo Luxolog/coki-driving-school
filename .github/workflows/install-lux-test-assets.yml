@@ -1,0 +1,54 @@
+name: Install Lux Test image assets
+on:
+  push:
+    paths:
+      - "Lux-Test-Image-Assets.zip"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate and extract the supplied image bundle
+        shell: bash
+        run: |
+          test -f Lux-Test-Image-Assets.zip
+          if unzip -Z1 Lux-Test-Image-Assets.zip | grep -Ev '^tests/assets/'; then
+            echo "Unexpected path in Lux Test asset archive"
+            exit 1
+          fi
+          unzip -oq Lux-Test-Image-Assets.zip -d .
+      - name: Verify exact image assets
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          p = Path("tests/assets/lux-test-image-manifest.json")
+          manifest = json.loads(p.read_text(encoding="utf-8"))
+          assert manifest["image_count"] == 68
+          seen = set()
+          for item in manifest["images"]:
+              f = Path(item["repository_path"])
+              assert f.is_file(), f"Missing image: {f}"
+              digest = hashlib.sha256(f.read_bytes()).hexdigest()
+              assert digest == item["sha256"], f"Image bytes changed: {f}"
+              assert digest not in seen, f"Duplicate image bytes: {f}"
+              seen.add(digest)
+          assert len(seen) == 68
+          print("Verified 68 original, unique Lux Test images.")
+          PY
+      - name: Commit installed assets
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/assets
+          if git diff --cached --quiet; then
+            echo "Lux Test assets are already current."
+            exit 0
+          fi
+          git commit -m "Install original Lux Test image assets"
+          git push
