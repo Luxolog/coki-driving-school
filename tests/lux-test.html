@@ -74,7 +74,7 @@ function render(){
   if(o.image){const img=document.createElement('img');img.alt='Original answer image '+o.letter+' for question '+q.number;img.loading='eager';img.decoding='async';img.src=assetUrl(o.image);body.append(document.createElement('br'),img)}
   b.append(l,body);b.disabled=answered;b.onclick=()=>{answers[q.number]=o.letter;render()};box.append(b);
  });
- if(answered){const fb=document.createElement('div');fb.className='feedback '+(answer===correctLetter?'good':'bad');fb.textContent=answer===correct.letter?'Correct answer. Well done.':'Incorrect. The correct answer is '+correctLetter+': '+q.options[correctLetter];app.querySelector('#feedback').append(fb)}
+ if(answered){const fb=document.createElement('div');fb.className='feedback '+(answer===correctLetter?'good':'bad');fb.textContent=answer===correctLetter?'Correct answer. Well done.':'Incorrect. The correct answer is '+correctLetter+': '+q.options[correctLetter];app.querySelector('#feedback').append(fb)}
  app.querySelector('#prev').onclick=()=>{if(index>0){index--;render()}};
  app.querySelector('#next').onclick=()=>{if(index<127){index++;render()}else finish()};
 }
