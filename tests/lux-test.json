@@ -3,7 +3,7 @@
   "title": "Lux Test",
   "questionCount": 128,
   "questionOrder": "fixed-1-to-128",
-  "answerChoiceOrder": "shuffled-per-attempt",
+  "answerChoiceOrder": "fixed-A-B-C",
   "questions": [
     {
       "number": 1,
