@@ -84,3 +84,8 @@ A static code-review candidate was noted in the inspected player: the feedback e
 All key repository locations and original source materials were identified. The current branch and PR were inspected without overwriting existing work. Content accuracy, answer-key correctness, browser functionality and release readiness remain separate gates and are not certified by this milestone.
 
 **No merge, production deployment or publication was performed.**
+
+
+## Addendum — 8 December 2026
+
+The 6 December snapshot above is superseded for asset installation. The three original asset parts were subsequently added to the working branch, and workflow run [48125749676](https://github.com/Luxolog/coki-driving-school/actions/runs/48125749676) completed successfully. It extracted all three parts and passed the 128-question sequence, fixed A/B/C order, 62 named-image count, 68 question-image count, and all referenced-image existence checks. The workflow found no asset changes to commit because the extracted files were already installed. See `LUX-TEST-IMAGE-INSTALL.md` for the run evidence.
