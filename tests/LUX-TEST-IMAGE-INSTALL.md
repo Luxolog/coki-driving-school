@@ -1,19 +1,29 @@
-# Lux Test source-image installation
+# Lux Test source-image installation and validation
 
-The authoritative source is the original `Lux-Test-Coki-Driving-School.zip` supplied for this assessment. Do not substitute the separately generated `Lux-Test-Image-Assets.zip`.
+**Working branch:** `lux-test-unified-logic`  
+**Source archives:** `Lux-Test-Assets-Part-1.zip`, `Lux-Test-Assets-Part-2.zip`, `Lux-Test-Assets-Part-3.zip` (repository root)  
+**Workflow:** `.github/workflows/install-lux-test-assets.yml`
 
-The player expects these repository paths:
-- `tests/assets/test-images/` — 68 question/answer images from the original test document
-- `tests/assets/images/` — 62 named road-sign and diagram images from the original package
+## Installed paths
 
-The workflow `.github/workflows/install-lux-test-assets.yml` installs the complete `tests/assets/` directory from the original source ZIP after that ZIP is added to the repository root as `Lux-Test-Coki-Driving-School.zip`. It validates the 128-question sequence and every referenced file. Exact duplicate image bytes are permitted; they are part of the source package and are not automatically errors.
+- `tests/assets/images/` — 62 named road-sign and diagram WebP files.
+- `tests/assets/test-images/` — 68 question-specific WebP files.
 
-Assessment behaviour:
-- Questions remain in original order, 1–128.
-- Answer choices remain in original A/B/C order; they are not shuffled.
-- Question 55 retains its three original image answer choices.
-- Question 96 retains both original diagrams.
-- Images use `object-fit: contain`, intrinsic width/height and no cropping or stretching.
-- The player blocks the start button when any referenced image fails its preflight load check.
+## Successful validation run
 
-The player and question JSON have been corrected in this branch. The binary source assets are not yet committed, so the test must not be merged or released until the installation workflow succeeds and browser checks pass.
+- **Workflow run:** [48125749676](https://github.com/Luxolog/coki-driving-school/actions/runs/48125749676)
+- **Run result:** SUCCESS
+- **Commit tested:** `aab2b6a4d0076b43ea7fc3253babd18025379684`
+- **Validation output:** `PASS: 128 sequential questions; 62 named images; 68 question-image files; all references resolve.`
+
+The workflow extracted all three source parts, verified the 128-question sequence and the fixed `A/B/C` answer-choice order, confirmed 68 referenced image paths, and checked that every reference resolved. It also confirmed exactly 62 named WebP files and 68 question-specific WebP files. The final `git add` detected no changes, meaning the assets were already installed identically to the extracted archive contents; no duplicate asset commit was needed.
+
+## Special image handling
+
+- Q55 uses three separate option images: `question-image-27.webp`, `question-image-28.webp`, and `question-image-29.webp`.
+- Q96 uses both original diagrams: `question-image-50.webp` and `question-image-51.webp`.
+- The beta player loads these directly as WebP files and preserves their proportions.
+
+## Scope of this PASS
+
+This validates archive extraction, file counts, question numbering, fixed answer-choice metadata, and all 68 Lux Test image references. It does **not** replace real-browser desktop/mobile testing, visual pixel-by-pixel comparison, accessibility checks, or end-to-end learner testing.
