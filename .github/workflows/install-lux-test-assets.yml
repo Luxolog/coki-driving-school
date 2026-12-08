@@ -1,28 +1,35 @@
-name: Validate original Lux Test assets
+name: Install and validate original Lux Test assets
 on:
   push:
     branches:
       - lux-test-unified-logic
     paths:
-      - "tests/assets/images/**"
-      - "tests/assets/test-images/**"
-      - "tests/lux-test.json"
+      - "Lux-Test-Assets-Part-*.zip"
       - ".github/workflows/install-lux-test-assets.yml"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
-  validate:
+  install:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate the 128-question bank and original image assets
+      - name: Extract the three original asset parts
+        shell: bash
+        run: |
+          set -euo pipefail
+          for part in 1 2 3; do
+            test -f "Lux-Test-Assets-Part-${part}.zip"
+            unzip -oq "Lux-Test-Assets-Part-${part}.zip" -d .
+          done
+          test -d tests/assets/images
+          test -d tests/assets/test-images
+      - name: Validate question bank and every referenced image
         shell: bash
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
-
           root = Path("tests/assets")
           bank = json.loads(Path("tests/lux-test.json").read_text(encoding="utf-8"))
           assert bank["questionCount"] == 128
@@ -30,20 +37,28 @@ jobs:
           assert len(questions) == 128
           assert [q["number"] for q in questions] == list(range(1, 129))
           assert bank["answerChoiceOrder"] == "fixed-A-B-C"
-
           refs = []
           for q in questions:
               refs.extend(q.get("diagramImages", []))
               refs.extend(q.get("optionImages", []))
-
-          assert len(refs) == 68, f"Expected 68 image references, found {len(refs)}"
-          for ref in refs:
-              path = root / ref
-              assert path.is_file(), f"Missing referenced image: {path}"
-
+          assert len(refs) == 68, f"Expected 68 referenced image paths, got {len(refs)}"
+          missing = [str(root / ref) for ref in refs if not (root / ref).is_file()]
+          assert not missing, "Missing referenced assets: " + ", ".join(missing)
           named = list((root / "images").glob("*.webp"))
           question = list((root / "test-images").glob("*.webp"))
-          assert len(named) == 62, f"Expected 62 named images, found {len(named)}"
-          assert len(question) == 68, f"Expected 68 question images, found {len(question)}"
-          print("PASS: 128 sequential questions and all 130 original WebP assets are present.")
+          assert len(named) == 62, f"Expected 62 named images, got {len(named)}"
+          assert len(question) == 68, f"Expected 68 question-image files, got {len(question)}"
+          print("PASS: 128 sequential questions; 62 named images; 68 question-image files; all references resolve.")
           PY
+      - name: Commit installed image assets to this development branch
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/assets
+          if git diff --cached --quiet; then
+            echo "Assets already installed; no commit required."
+            exit 0
+          fi
+          git commit -m "Install original Lux Test image assets"
+          git push origin HEAD:lux-test-unified-logic
