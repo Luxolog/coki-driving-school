@@ -35,7 +35,7 @@
 - Test all 128 question transitions, answer persistence, immediate feedback, Q55 image choices, Q96 diagrams, incomplete-answer blocking, final scores, category scoring, retakes and local attempt storage.
 - Verify the source wording/options comparison end-to-end and retain any source anomalies (including Q63 and Q85) without inventing content.
 - Complete accessibility and responsive checks.
-- Review unrelated repository CI failures currently reported for the Android APK, logo-icon and control-diagram workflows before merge, if those checks are required by branch protection.
+- Resolve the PR dependency-review check's GitHub API permission failure (the secret-history scan passed; the dependency-review action returned `Forbidden`, not a vulnerable-dependency finding). The separate Android APK, logo-icon and control-diagram workflows also show failures and need review if required by branch protection.
 
 ## Release controls
 
@@ -45,3 +45,5 @@ All work remains on `lux-test-unified-logic`. PR #5 remains unmerged. No change 
 ## Latest working-branch code update
 
 The beta player now sorts each selected 64-question segment by the original question number before presenting it and records the actual source question order in each attempt. Test 1 is labelled as practice in its result screen; Test 2 retains the configured category pass thresholds.
+
+The asset-validation workflow passed on commit `aab2b6a4d0076b43ea7fc3253babd18025379684`; later player/documentation changes remain on the same working branch. The current PR head is tracked separately by PR #5.
