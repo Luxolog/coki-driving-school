@@ -1,3 +1,4 @@
+# Development-branch source asset installation and validation; this workflow does not deploy the site.
 name: Install and validate original Lux Test assets
 on:
   push:
