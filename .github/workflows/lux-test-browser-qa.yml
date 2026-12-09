@@ -1,0 +1,27 @@
+name: Lux Test browser QA
+on:
+  push:
+    branches: [lux-test-unified-logic]
+    paths:
+      - 'tests/lux-test.html'
+      - 'tests/lux-test.json'
+      - 'tests/assets/**'
+      - 'tests/lux-test-browser-check.cjs'
+      - '.github/workflows/lux-test-browser-qa.yml'
+jobs:
+  browser-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start local site
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/lux-test-http.log 2>&1 &
+      - name: Run complete learner-flow browser test
+        run: node tests/lux-test-browser-check.cjs
