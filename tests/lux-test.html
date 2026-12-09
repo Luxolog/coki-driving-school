@@ -65,7 +65,7 @@ function render(){
  (q.diagramImages||[]).forEach((path,i)=>{const fig=document.createElement('figure');fig.className='visual';const img=document.createElement('img');img.alt='Original question image '+(i+1)+' for question '+q.number;img.loading='eager';img.decoding='async';img.src=assetUrl(path);fig.append(img);visuals.append(fig)});
  const box=app.querySelector('#options');
  letters.forEach(letter=>{
-  const o={letter,text:q.options[letter],correct:correctLetter===letter,image:q.optionImages?.[letter]||null};
+  const o={letter,text:q.options[letter],correct:correctLetter===letter,image:q.optionImages?.[letter]||q.optionImages?.[letters.indexOf(letter)]||null};
   const b=document.createElement('button');b.type='button';b.className='option';
   if(answer===o.letter)b.classList.add('selected');
   if(answered&&o.correct)b.classList.add('correct');
