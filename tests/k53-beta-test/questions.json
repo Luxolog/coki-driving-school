@@ -559,7 +559,11 @@
         "B": "Sign B",
         "C": "Sign C"
       },
-      "image": "./images/Road Sign Turn Direction Comparison.png"
+      "optionImages": {
+        "A": "../assets/test-images/question-image-27.webp",
+        "B": "../assets/test-images/question-image-28.webp",
+        "C": "../assets/test-images/question-image-29.webp"
+      }
     },
     {
       "number": 56,
@@ -950,7 +954,10 @@
         "B": "Turn left if he/she drives goods vehicle.",
         "C": "Turn left at the stop sign."
       },
-      "image": "./images/Mandatory Left Turn Cargo Truck Sign.png"
+      "diagramImages": [
+        "../assets/test-images/question-image-50.webp",
+        "../assets/test-images/question-image-51.webp"
+      ]
     },
     {
       "number": 97,

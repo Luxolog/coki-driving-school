@@ -1,128 +1,97 @@
 <!doctype html>
-<html lang="en-ZA">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lux Test | Coki's Driving School</title>
+<html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lux Test (Development) | Coki's Driving School</title>
 <style>
-:root{--green:#087d45;--red:#ed1c24;--ink:#20352a;--muted:#6b7c72;--paper:#f3f7f4;--line:#d8e6dc}
+:root{--g:#087d45;--red:#ed1c24;--ink:#20352a;--muted:#6b7c72;--paper:#f3f7f4;--line:#d8e6dc}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{background:linear-gradient(180deg,#fff,#dff2e6);border-bottom:4px solid var(--red);padding:18px clamp(18px,5vw,64px)}
-.brand{max-width:1100px;margin:auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand strong{color:var(--green);letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-weight:700}.brand a{color:var(--green);font-weight:800;text-decoration:none}
+.brand{max-width:1100px;margin:auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.brand strong{color:var(--g);letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-weight:700}.brand a{color:var(--g);font-weight:800;text-decoration:none}
 main{max-width:1050px;margin:28px auto;padding:0 18px 60px}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,36px);box-shadow:0 8px 28px #12351c0b}
-.eyebrow{font-size:.78rem;font-weight:900;letter-spacing:.1em;color:var(--green);text-transform:uppercase}h1{font-size:clamp(1.8rem,4vw,2.5rem);margin:4px 0 8px}
+.eyebrow{font-size:.78rem;font-weight:900;letter-spacing:.1em;color:var(--g);text-transform:uppercase}h1{font-size:clamp(1.8rem,4vw,2.5rem);margin:4px 0 8px}
 .muted,.meta{color:var(--muted)}.meta{font-size:.86rem}.field{display:grid;gap:6px;margin:18px 0}.field input{width:100%;max-width:430px;border:1px solid #b9c9bd;border-radius:10px;padding:12px;font:inherit}
-.btn,button{border:0;border-radius:9px;background:var(--green);color:#fff;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer}.secondary{background:#eaf2ec!important;color:var(--green)!important}.btn:disabled,button:disabled{opacity:.55;cursor:not-allowed}
-.progress{height:9px;background:#e5eee7;border-radius:99px;overflow:hidden;margin:16px 0 24px}.progress span{height:100%;display:block;background:var(--green)}
-.question{font-size:1.2rem;font-weight:800;margin:0 0 18px}.statements{margin:0 0 14px;padding:14px 18px;background:#f6faf7;border-radius:12px}.instruction{font-size:.8rem;font-weight:900;color:var(--green);margin:0 0 12px}
-.visual{border:1px solid var(--line);border-radius:13px;background:#fbfdfb;padding:10px;margin:0 0 18px;display:flex;justify-content:center}.visual[hidden]{display:none!important}.visual img{max-width:100%;max-height:380px;object-fit:contain}
-.options{display:grid;grid-template-columns:1fr;gap:10px}.option{border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);padding:13px;text-align:left;font:inherit;display:flex;align-items:flex-start;gap:10px;width:100%;cursor:pointer}
-.option.selected{border:2px solid var(--green);background:#eaf6ee}.option.correct{border:2px solid var(--red);background:#ffe7e7;color:#8f1017;font-weight:800}.option.wrong{border:2px solid #c52b32;background:#fff0f0}
-.letter{width:30px;height:30px;flex:none;border-radius:50%;background:#edf4ef;display:grid;place-items:center;font-weight:900}.feedback{padding:12px;border-radius:10px;margin-top:14px}.feedback.good{background:#ffe7e7;color:#8f1017;border-left:4px solid var(--red)}.feedback.bad{background:#fff0f0;color:#92202a;border-left:4px solid #c52b32}
-.controls{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px}.notice{padding:12px;border-radius:10px;background:#f4f8f5;color:#607268;margin:14px 0}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0}.tile{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fbfdfb}.tile strong{display:block;font-size:1.5rem}
+button,.btn{border:0;border-radius:9px;background:var(--g);color:#fff;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#eaf2ec!important;color:var(--g)!important}
+.progress{height:9px;background:#e5eee7;border-radius:99px;overflow:hidden;margin:16px 0 24px}.progress span{height:100%;display:block;background:var(--g)}
+.question{font-size:1.2rem;font-weight:800;margin:0 0 18px}.statements{margin:0 0 14px;padding:14px 18px;background:#f6faf7;border-radius:12px}.instruction{font-size:.8rem;font-weight:900;color:var(--g);margin:0 0 12px}
+.visuals{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:12px;margin:0 0 18px}.visual{margin:0;border:1px solid var(--line);border-radius:13px;background:#fbfdfb;padding:9px;max-width:100%}
+.visual img{display:block;width:auto;height:auto;max-width:100%;max-height:380px;object-fit:contain}
+.options{display:grid;grid-template-columns:1fr;gap:10px}.option{border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);padding:13px;text-align:left;font:inherit;display:flex;align-items:flex-start;gap:10px;cursor:pointer;width:100%}
+.option.selected{border:2px solid var(--g);background:#eaf6ee}.option.correct{border:2px solid var(--red);background:#fff0f0;color:#92202a;font-weight:800}.option.wrong{border:2px solid #c52b32;background:#fff5f5;color:#92202a}
+.option img{display:block;width:auto;height:auto;max-width:min(100%,240px);max-height:170px;object-fit:contain;margin-top:9px}
+.letter{width:30px;height:30px;flex:none;border-radius:50%;background:#edf4ef;display:grid;place-items:center;font-weight:900}
+.feedback{padding:12px;border-radius:10px;margin-top:14px}.feedback.good{background:#fff0f0;color:#92202a;border-left:4px solid var(--red)}.feedback.bad{background:#fff0f0;color:#92202a;border-left:4px solid #c52b32}
+.controls{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:22px}.notice{padding:12px;border-radius:10px;background:#f4f8f5;color:#607268;margin:14px 0}.notice.error{background:#fff0f0;color:#92202a}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0}.tile{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fbfdfb}.tile strong{display:block;font-size:1.5rem}.pass{color:var(--g)}.fail{color:#c52b32}
 @media(max-width:650px){.question{font-size:1.08rem}.panel{padding:18px}}
-</style>
-</head>
-<body>
+</style></head><body>
 <header><div class="brand"><div><strong>COKI'S DRIVING SCHOOL</strong><small>K53 LEARNER PRACTICE · LUX TEST</small></div><a href="index.html">TEST CENTRE</a></div></header>
 <main><section class="panel" id="app"><div class="notice">Loading Lux Test…</div></section></main>
 <script>
 (async()=>{
+'use strict';
 const app=document.getElementById('app');
-let bank,key;
-try{
- const [a,b]=await Promise.all([
-  fetch('./k53-beta-test/questions.json',{cache:'no-store'}),
-  fetch('./k53-beta-test/answer-key.json',{cache:'no-store'})
- ]);
- if(!a.ok||!b.ok)throw new Error('Question data unavailable');
- bank=await a.json(); key=await b.json();
- if(!Array.isArray(bank.questions)||bank.questions.length!==128)throw new Error('Expected 128 questions');
-}catch(e){app.innerHTML='<h1>Lux Test unavailable</h1><p class="notice">The question bank could not be loaded. Please refresh later.</p>';return}
-const answers={};
-let index=0,learner='',startedAt='';
-const ordered=bank.questions.slice().sort((a,b)=>a.number-b.number);
-function start(){
- const name=app.querySelector('#learner').value.trim();
- if(!name){app.querySelector('#learner').focus();return}
- learner=name;startedAt=new Date().toISOString();index=0;Object.keys(answers).forEach(k=>delete answers[k]);render();
+const CATEGORY_MINIMUMS={road_rules:44,road_signs:46,vehicle_controls:12};
+const ATTEMPT_KEY='coki_lux_test_development_attempts';
+let bank,studentId='',startedAt='',order=[],answers={},index=0;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const assetUrl=path=>'./assets/'+String(path).split('/').map(encodeURIComponent).join('/');
+
+try{const r=await fetch('./lux-test.json',{cache:'no-store'});if(!r.ok)throw Error('Question data could not be loaded');bank=await r.json();if(bank.questionCount!==128||bank.questions?.length!==128)throw Error('Lux Test must contain exactly 128 questions')}catch(e){app.innerHTML='<h1>Lux Test unavailable</h1><div class="notice error">'+esc(e.message)+'</div>';return}
+const imagePaths=[...new Set(bank.questions.flatMap(q=>[...(q.diagramImages||[]),...Object.values(q.optionImages||{})]))];
+async function verifyAssets(){
+ const missing=[];
+ for(let i=0;i<imagePaths.length;i+=8){
+  const batch=imagePaths.slice(i,i+8);
+  const results=await Promise.all(batch.map(path=>new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(null);img.onerror=()=>resolve(path);img.src=assetUrl(path)})));
+  missing.push(...results.filter(Boolean));
+ }
+ return missing;
 }
-function landing(){
- app.innerHTML='<div class="eyebrow">Coki K53 learner assessment</div><h1>Lux Test</h1><p class="muted">One complete assessment containing all 128 questions from the supplied test. Questions and answer choices remain in their original order.</p><div class="field"><label for="learner"><strong>Learner name or student ID</strong></label><input id="learner" autocomplete="name" placeholder="Enter learner name or ID"></div><p class="notice">Select one answer for each question. After you answer, the correct option is highlighted in red, matching the supplied answer key.</p><button id="start">Start Lux Test</button><p class="meta">128 questions · Original question sequence · Original image artwork · WebP study images</p>';
- app.querySelector('#start').onclick=start;
+function landing(missing=[]){
+ app.innerHTML='<div class="eyebrow">Coki K53 learner assessment</div><h1>Lux Test (Development)</h1><p class="muted">Complete assessment · 128 questions · Fixed question sequence · Fixed A/B/C answer choices</p><div class="field"><label for="studentId"><strong>Student ID number</strong></label><input id="studentId" type="text" maxlength="40" autocomplete="off" placeholder="Enter your Coki student ID" value="'+esc(studentId)+'"></div><div class="notice">Answer all 128 questions. You will receive immediate correct/incorrect feedback after each answer. Your final result includes your total score and performance in Road Rules, Road Signs and Vehicle Controls.</div>'+ (missing.length?'<div class="notice error"><strong>Image files are not ready. The test cannot start until all original images are installed.</strong><ul>'+missing.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'<p class="meta">'+imagePaths.length+' unique image files checked · Original proportions preserved · No image cropping or stretching</p>')+'<div class="controls"><button id="start" '+(missing.length?'disabled':'')+'>Start Lux Test</button><a class="btn secondary" href="index.html">Back to Test Centre</a></div>';
+ app.querySelector('#start')?.addEventListener('click',()=>{const v=app.querySelector('#studentId').value.trim();if(!v){app.querySelector('#studentId').focus();return}studentId=v;begin()});
 }
-function imageSources(path){
- if(!path)return [];
- const original=path.split('/').pop();
- const webp=original.replace(/\.(png|jpe?g)$/i,'.webp');
- const encode=s=>s.split('/').map(encodeURIComponent).join('/');
- const rel='./k53-beta-test/images/';
- const root='/coki-driving-school/tests/k53-beta-test/images/';
- const raw='https://raw.githubusercontent.com/Luxolog/coki-driving-school/main/tests/k53-beta-test/images/';
- // Same-origin paths first; GitHub raw is a final CDN-independent fallback.
- return [
-  rel+encode(webp),
-  root+encode(webp),
-  raw+encode(webp),
-  rel+encode(original),
-  root+encode(original),
-  raw+encode(original)
- ];
-}
-function loadQuestionImage(img,path,onFailure){
- const sources=imageSources(path);let i=0;
- img.dataset.imageSourceCount=String(sources.length);
- img.onerror=()=>{
-  i++;
-  if(i<sources.length){img.src=sources[i]}
-  else if(onFailure){onFailure()}
- };
- img.onload=()=>{img.dataset.loadedFrom=img.currentSrc||img.src};
- if(sources.length)img.src=sources[0];else if(onFailure)onFailure();
+function begin(){
+ answers={};index=0;startedAt=new Date().toISOString();
+ order=bank.questions.slice().sort((a,b)=>a.number-b.number);
+ render();
 }
 function render(){
- const q=ordered[index],chosen=answers[q.number]||'',correct=key.answers[String(q.number)];
- app.innerHTML='<div class="eyebrow">Lux Test · Coki K53</div><h1>Question '+(index+1)+' <span class="meta">of 128</span></h1><div class="progress"><span style="width:'+((index+1)/128*100)+'%"></span></div><p class="question" id="question"></p><div class="statements" id="statements" hidden></div><p class="instruction" id="instruction" hidden></p><div class="visual" id="visual" hidden></div><p class="meta">'+Object.keys(answers).length+' of 128 answered</p><div class="options" id="options"></div><div id="feedback"></div><div class="controls"><button class="secondary" id="prev" '+(!index?'disabled':'')+'>Previous</button><button id="next" '+(!chosen?'disabled':'')+'>'+(index===127?'Submit Lux Test':'Next question')+'</button></div>';
+ const q=order[index],answer=answers[q.number],answered=!!answer,letters=['A','B','C'],correctLetter=q.correctAnswer;
+ app.innerHTML='<div class="eyebrow">Lux Test (Development) · Coki K53</div><h1>Question '+(index+1)+' <span class="meta">of 128</span></h1><div class="progress"><span style="width:'+((index+1)/128*100)+'%"></span></div><p class="question" id="question"></p><div class="statements" id="statements" hidden></div><p class="instruction" id="instruction" hidden></p><div class="visuals" id="visuals"></div><p class="meta">'+Object.keys(answers).length+' of 128 answered · Select one answer</p><div class="options" id="options"></div><div id="feedback"></div><div class="controls"><button class="secondary" id="prev" '+(!index?'disabled':'')+'>Previous</button><button id="next" '+(!answered?'disabled':'')+'>'+(index===127?'Submit Lux Test':'Next question')+'</button></div>';
  app.querySelector('#question').textContent=q.text||'';
- if(q.statements&&q.statements.length){const box=app.querySelector('#statements');box.hidden=false;const ol=document.createElement('ol');ol.type='i';q.statements.forEach(t=>{const li=document.createElement('li');li.textContent=t;ol.append(li)});box.append(ol)}
+ if(q.statements?.length){const box=app.querySelector('#statements');box.hidden=false;const ol=document.createElement('ol');ol.type='i';q.statements.forEach(t=>{const li=document.createElement('li');li.textContent=t;ol.append(li)});box.append(ol)}
  if(q.instruction){const el=app.querySelector('#instruction');el.hidden=false;el.textContent=q.instruction}
- if(q.image){const visual=app.querySelector('#visual'),img=document.createElement('img');visual.hidden=false;img.alt='Original image for question '+q.number;img.loading='lazy';img.decoding='async';loadQuestionImage(img,q.image,()=>{visual.innerHTML='<span class="meta">Image unavailable for this question.</span>'});visual.append(img)}
+ const visuals=app.querySelector('#visuals');
+ (q.diagramImages||[]).forEach((path,i)=>{const fig=document.createElement('figure');fig.className='visual';const img=document.createElement('img');img.alt='Original question image '+(i+1)+' for question '+q.number;img.loading='eager';img.decoding='async';img.src=assetUrl(path);fig.append(img);visuals.append(fig)});
  const box=app.querySelector('#options');
- ['A','B','C'].forEach(letter=>{
+ letters.forEach(letter=>{
+  const o={letter,text:q.options[letter],correct:correctLetter===letter,image:q.optionImages?.[letter]||q.optionImages?.[letters.indexOf(letter)]||null};
   const b=document.createElement('button');b.type='button';b.className='option';
-  if(chosen===letter)b.classList.add('selected');
-  if(chosen&&correct===letter)b.classList.add('correct');
-  if(chosen===letter&&chosen!==correct)b.classList.add('wrong');
-  const l=document.createElement('span');l.className='letter';l.textContent=letter;
-  const body=document.createElement('span');body.textContent=(q.options&&q.options[letter])||'';
-  b.append(l,body);b.disabled=!!chosen;b.onclick=()=>{answers[q.number]=letter;render()};box.append(b);
+  if(answer===o.letter)b.classList.add('selected');
+  if(answered&&o.correct)b.classList.add('correct');
+  if(answered&&answer===o.letter&&!o.correct)b.classList.add('wrong');
+  const l=document.createElement('span');l.className='letter';l.textContent=o.letter;
+  const body=document.createElement('span');body.textContent=o.text||'';
+  if(o.image){const img=document.createElement('img');img.alt='Original answer image '+o.letter+' for question '+q.number;img.loading='eager';img.decoding='async';img.src=assetUrl(o.image);body.append(document.createElement('br'),img)}
+  b.append(l,body);b.disabled=answered;b.onclick=()=>{answers[q.number]=o.letter;render()};box.append(b);
  });
- if(chosen){const fb=document.createElement('div');fb.className='feedback '+(chosen===correct?'good':'bad');fb.textContent=chosen===correct?'Correct. The correct answer is highlighted in red.':'Incorrect. The correct answer is highlighted in red.';app.querySelector('#feedback').append(fb)}
+ if(answered){const fb=document.createElement('div');fb.className='feedback '+(answer===correctLetter?'good':'bad');fb.textContent=answer===correctLetter?'Correct answer. Well done.':'Incorrect. The correct answer is '+correctLetter+': '+q.options[correctLetter];app.querySelector('#feedback').append(fb)}
  app.querySelector('#prev').onclick=()=>{if(index>0){index--;render()}};
  app.querySelector('#next').onclick=()=>{if(index<127){index++;render()}else finish()};
 }
 function finish(){
- const missing=ordered.findIndex(q=>!answers[q.number]);
- if(missing>=0){index=missing;render();const n=document.createElement('div');n.className='notice';n.textContent='Please answer every question before submitting.';app.prepend(n);return}
- let score=0;ordered.forEach(q=>{if(answers[q.number]===key.answers[String(q.number)])score++});
- const percentage=Math.round(score/128*100);
- const record={learner,startedAt,completedAt:new Date().toISOString(),test:'Lux Test',score,total:128,percentage,answers:ordered.map(q=>({question:q.number,selected:answers[q.number],correct:key.answers[String(q.number)],isCorrect:answers[q.number]===key.answers[String(q.number)]}))};
- try{const records=JSON.parse(localStorage.getItem('coki_lux_test_attempts')||'[]');records.push(record);localStorage.setItem('coki_lux_test_attempts',JSON.stringify(records))}catch(e){}
- app.innerHTML='<div class="eyebrow">Assessment completed</div><h1>Lux Test result</h1><p class="muted">Learner: '+escapeHtml(learner)+'</p><div class="stats"><div class="tile"><span class="meta">Score</span><strong>'+score+'/128</strong></div><div class="tile"><span class="meta">Percentage</span><strong>'+percentage+'%</strong></div><div class="tile"><span class="meta">Answered</span><strong>128/128</strong></div></div><p class="notice">Your attempt has been recorded on this device. Correct answers are available for review below.</p><div class="controls"><button id="review" class="secondary">Review answers</button><button id="retry">Retake Lux Test</button><a class="btn secondary" href="index.html">Test Centre</a></div>';
- app.querySelector('#review').onclick=()=>{index=0;renderReview()};
+ const missing=order.findIndex(q=>!answers[q.number]);
+ if(missing>=0){index=missing;render();const n=document.createElement('div');n.className='notice error';n.textContent='Please answer every question before submitting.';app.prepend(n);return}
+ const stats={road_rules:{correct:0,total:0},road_signs:{correct:0,total:0},vehicle_controls:{correct:0,total:0}};
+ let score=0;
+ order.forEach(q=>{const s=stats[q.category]||stats.road_rules;s.total++;if(answers[q.number]===q.correctAnswer){score++;s.correct++}});
+ const passed=Object.entries(stats).every(([cat,s])=>s.correct>=CATEGORY_MINIMUMS[cat]);
+ const pct=Math.round(score/128*100);
+ const record={studentId,test:'lux-test-development',startedAt,completedAt:new Date().toISOString(),score,total:128,percentage:pct,passed,categoryStats:stats,answers:order.map(q=>({questionNumber:q.number,selected:answers[q.number],correct:q.correctAnswer,isCorrect:answers[q.number]===q.correctAnswer}))};
+ try{const records=JSON.parse(localStorage.getItem(ATTEMPT_KEY)||'[]');records.push(record);localStorage.setItem(ATTEMPT_KEY,JSON.stringify(records))}catch(e){}
+ app.innerHTML='<div class="eyebrow">Development assessment completed</div><h1>Lux Test (Development) result</h1><div class="stats"><div class="tile"><span class="meta">Score</span><strong>'+score+'/128</strong></div><div class="tile"><span class="meta">Percentage</span><strong>'+pct+'%</strong></div><div class="tile"><span class="meta">Result</span><strong class="'+(passed?'pass':'fail')+'">'+(passed?'PASS':'NOT YET PASSED')+'</strong></div></div><h2>Category performance</h2><div class="stats">'+Object.entries(stats).map(([cat,s])=>'<div class="tile"><span class="meta">'+cat.replace('_',' ')+'</span><strong>'+s.correct+'/'+s.total+'</strong><span class="meta">Minimum required: '+CATEGORY_MINIMUMS[cat]+'</span></div>').join('')+'</div><p class="notice">'+(passed?'You met the minimum score in all three categories.':'You did not meet the minimum in every category. Review the category results before your next attempt.')+'</p><div class="controls"><button id="retry">Retake Lux Test</button><a class="btn secondary" href="index.html">Back to Test Centre</a></div>';
  app.querySelector('#retry').onclick=()=>landing();
 }
-function renderReview(){
- const q=ordered[index],correct=key.answers[String(q.number)];
- app.innerHTML='<div class="eyebrow">Lux Test · Answer review</div><h1>Question '+(index+1)+' of 128</h1><p class="question"></p><div class="visual" id="visual" hidden></div><div class="options" id="options"></div><div class="controls"><button class="secondary" id="prev" '+(!index?'disabled':'')+'>Previous</button><button id="next">'+(index===127?'Back to results':'Next question')+'</button></div>';
- app.querySelector('.question').textContent=q.text||'';
- if(q.image){const v=app.querySelector('#visual'),img=document.createElement('img');v.hidden=false;img.alt='Original image for question '+q.number;loadQuestionImage(img,q.image,()=>{v.innerHTML='<span class="meta">Image unavailable for this question.</span>'});v.append(img)}
- ['A','B','C'].forEach(letter=>{const b=document.createElement('div');b.className='option'+(letter===correct?' correct':'');const l=document.createElement('span');l.className='letter';l.textContent=letter;const t=document.createElement('span');t.textContent=(q.options&&q.options[letter])||'';b.append(l,t);app.querySelector('#options').append(b)});
- app.querySelector('#prev').onclick=()=>{if(index>0){index--;renderReview()}};
- app.querySelector('#next').onclick=()=>{if(index<127){index++;renderReview()}else finish()};
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-landing();
+const missing=await verifyAssets();landing(missing);
 })();
-</script>
-</body></html>
+</script></body></html>

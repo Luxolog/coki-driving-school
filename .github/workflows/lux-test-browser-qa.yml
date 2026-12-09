@@ -1,0 +1,41 @@
+name: Lux Test browser QA
+on:
+  push:
+    branches: [lux-test-unified-logic]
+    paths:
+      - 'tests/lux-test.html'
+      - 'tests/lux-test.json'
+      - 'tests/assets/**'
+      - 'tests/lux-test-browser-check.cjs'
+      - '.github/workflows/lux-test-browser-qa.yml'
+jobs:
+  browser-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start local site and verify image delivery
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/lux-test-http.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4173/tests/lux-test.html -o /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          curl --silent --show-error --fail --head http://127.0.0.1:4173/tests/assets/test-images/question-image-01.webp
+          curl --silent --show-error --fail http://127.0.0.1:4173/tests/assets/test-images/question-image-01.webp -o /tmp/question-image-01.webp
+          file /tmp/question-image-01.webp
+          python3 -c "from pathlib import Path; p=Path('/tmp/question-image-01.webp'); b=p.read_bytes(); assert b[:4] == b'RIFF' and b[8:12] == b'WEBP', 'Invalid WebP response'; print('Question 5 image HTTP delivery: PASS (' + str(len(b)) + ' bytes)')"
+      - name: Run complete learner-flow browser test
+        run: |
+          node tests/lux-test-browser-check.cjs
+      - name: Print HTTP server diagnostics on failure
+        if: failure()
+        run: cat /tmp/lux-test-http.log
