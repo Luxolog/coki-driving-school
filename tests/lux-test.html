@@ -92,6 +92,8 @@ function finish(){
  app.innerHTML='<div class="eyebrow">Development assessment completed</div><h1>Lux Test (Development) result</h1><div class="stats"><div class="tile"><span class="meta">Score</span><strong>'+score+'/128</strong></div><div class="tile"><span class="meta">Percentage</span><strong>'+pct+'%</strong></div><div class="tile"><span class="meta">Result</span><strong class="'+(passed?'pass':'fail')+'">'+(passed?'PASS':'NOT YET PASSED')+'</strong></div></div><h2>Category performance</h2><div class="stats">'+Object.entries(stats).map(([cat,s])=>'<div class="tile"><span class="meta">'+cat.replace('_',' ')+'</span><strong>'+s.correct+'/'+s.total+'</strong><span class="meta">Minimum required: '+CATEGORY_MINIMUMS[cat]+'</span></div>').join('')+'</div><p class="notice">'+(passed?'You met the minimum score in all three categories.':'You did not meet the minimum in every category. Review the category results before your next attempt.')+'</p><div class="controls"><button id="retry">Retake Lux Test</button><a class="btn secondary" href="index.html">Back to Test Centre</a></div>';
  app.querySelector('#retry').onclick=()=>landing();
 }
-const missing=await verifyAssets();landing(missing);
+// Render the test immediately after the question bank loads. Do not block startup on a
+// full 68-image preflight: a stalled image request must never trap learners on the loader.
+landing();
 })();
 </script></body></html>
