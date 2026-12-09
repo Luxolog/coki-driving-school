@@ -82,7 +82,7 @@ const assert = require('node:assert/strict');
       await page.locator('#next').click();
     }
 
-    await page.getByRole('heading', { name: /Lux Test \(Development\) result/ }).waitFor();
+    await page.locator('#app h1').filter({ hasText: 'Lux Test (Development) result' }).waitFor({ state: 'visible', timeout: 10000 });
     const resultText = await page.locator('#app').innerText();
     assert.ok(resultText.includes(expectedScore + '/128'), 'Displayed score must match answer-key calculation');
     assert.deepEqual(pageErrors, [], 'Browser JavaScript errors');
