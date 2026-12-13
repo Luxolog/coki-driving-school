@@ -45,6 +45,21 @@ Neon Auth currently trusts the GitHub Pages origin for development. Before testi
 - `GET /api/health` returns a generic healthy response when Neon is reachable.
 - `GET /api/me` rejects unauthenticated requests and returns only the current user's profile.
 - `POST /api/learner/profile` requires an authenticated same-origin request.
+- `GET /api/assessments` returns only published assessments to active signed-in learners.
+- `POST /api/attempts/start` creates a server-timed attempt and returns question text/options without answer keys.
+- `PUT /api/attempts/:id/answer` persists answers and evaluates correctness server-side.
+- `GET /api/attempts/:id` restores the attempt and finalizes expired attempts as timed out.
+- `POST /api/attempts/:id/submit` submits and scores an attempt on the server.
+- Administrator APIs list learner attempts, extend an active deadline with a reason, configure assessment timing/pass mark, and record/review manual payments.
+
+## Question-bank import
+Migration `0002_assessment_question_bank.sql` creates the server-owned question bank. The exact source arrays in `tests/questions.json` were imported without rewriting wording, option order, source IDs, category, diagram paths or correct-option indexes:
+- Demo: 4 questions.
+- Test 1: 64 questions.
+- Test 2: 64 questions.
+- Total: 132 questions; 61 have diagram references.
+
+All three assessment definitions remain unpublished. The current 10-minute demo and 60-minute test durations and 80% pass marks are provisional configuration values, not approved Coki exam settings. An owner/admin must confirm them before publishing assessments.
 - Full SA ID values are never stored or logged; only HMAC and last four digits are stored.
 - Database operations use parameterized Neon queries and the restricted `coki_app` role.
 - Existing K53 manual, question bank and practice-test routes remain accessible.
