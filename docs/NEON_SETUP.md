@@ -30,7 +30,8 @@ The SA ID must be validated server-side using the official 13-digit checksum rul
 ## Required environment variables
 - `DATABASE_URL`: pooled Neon connection string.
 - `DATABASE_URL_UNPOOLED`: direct Neon connection string for migrations.
-- `NEON_AUTH_BASE_URL`: branch-specific Neon Auth base URL.
+- `NEON_AUTH_BASE_URL`: branch-specific Neon Auth issuer URL.
+- `NEON_AUTH_JWKS_URL`: branch-specific Neon Auth JWKS endpoint URL.
 - `NEON_AUTH_COOKIE_SECRET`: generate a strong random secret if required by the chosen server integration.
 - `SA_ID_HMAC_SECRET`: strong server-only HMAC key.
 
