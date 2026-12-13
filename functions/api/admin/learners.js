@@ -22,7 +22,7 @@ export async function onRequest({ request, env }) {
              ), 0) as daily_minutes,
              coalesce((
                select u.seconds_used from public.learner_daily_usage u
-               where u.learner_id = l.id and u.usage_date = current_date
+               where u.learner_id = l.id and u.usage_date = (now() at time zone 'Africa/Johannesburg')::date
              ), 0) as seconds_used
       from public.learners l
       left join neon_auth."user" u on u.id = l.user_id
