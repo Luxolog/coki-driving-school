@@ -10,11 +10,11 @@
 1. Foundation: Neon Postgres, Managed Auth, migrations, environment separation and server-host decision.
 2. Learners: registration, email verification, learner profiles, SA ID checksum validation, approval and secure access.
 3. Learning content: preserve the current K53 manual, road-sign artwork, question bank and source order.
-4. Practice: complete Test 1, Test 2 and development assessment flows with server-persisted attempts.
-5. Timed examination: server-authoritative deadlines, auto-submit, scoring and pass criteria.
-6. Access control: daily minutes allocation, usage accounting, expiry, suspension and admin extension.
-7. Admin: role-based owner/admin/instructor access, learner search, payments, audit trail, reports and exports.
-8. Acceptance: security review, accessibility/mobile tests, data migration checks, end-to-end tests and deployment approval.
+4. Practice: imported the existing demo, Test 1 and Test 2 source question sets into Neon (132 questions); original question text, option order, answer indexes and diagram paths retained.
+5. Timed examination: implemented server-side attempt creation/deadlines, answer persistence, scoring, timeout finalization on attempt restore, and admin deadline extension. Assessment definitions remain unpublished pending owner confirmation of duration/pass mark.
+6. Access control: learner status checks, daily time allocation and heartbeat accounting are implemented; frontend heartbeat integration and edge-case tests remain.
+7. Admin: APIs for learner search/status, payment records/review, attempt monitoring, deadline extension and assessment configuration are implemented. Admin UI and first-owner promotion remain.
+8. Acceptance: login UI integration, SMTP production setup, security review, accessibility/mobile tests, end-to-end tests, Cloudflare project configuration and deployment approval remain.
 
 ## Non-negotiable safeguards
 - Do not replace or delete existing learning content or original image assets.
