@@ -1,0 +1,15 @@
+{
+  "name": "coki-driving-school",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "check": "node --check functions/api/health.js && node --check functions/api/me.js && node --check functions/api/learner/profile.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.2"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
