@@ -105,6 +105,17 @@ export async function onRequest({ request, env }) {
         and (${end}::timestamptz is null or paid_at < ${end}::timestamptz)
       group by collection_date order by collection_date
     `;
+    if (url.searchParams.get("format") === "csv") {
+      const lines = [["collection_type","label","payment_count","amount_cents"]];
+      const s = summary[0] || {};
+      lines.push(["summary","confirmed",s.confirmed_payments,s.confirmed_revenue_cents]);
+      lines.push(["summary","pending",s.pending_payments,s.pending_amount_cents]);
+      lines.push(["summary","rejected",s.rejected_payments,0]);
+      for (const row of byMethod) lines.push(["payment_method",row.payment_method,row.payment_count,row.confirmed_amount_cents]);
+      for (const row of daily) lines.push(["daily",row.collection_date,row.payment_count,row.amount_cents]);
+      const body = lines.map(row => row.map(csvCell).join(",")).join("\\r\\n");
+      return new Response(body, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="coki-financial-summary.csv"', "Cache-Control": "no-store" } });
+    }
     return json({ report: "summary", summary: summary[0] || {}, by_method: byMethod, daily_collections: daily, filters: { from, to } });
   } catch (error) {
     console.error("Coki admin reports failed:", error?.message || "unknown error");
