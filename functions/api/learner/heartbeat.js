@@ -1,8 +1,9 @@
 import { getAuthenticatedUser } from "../../_lib/auth.js";
 import { getSql } from "../../_lib/db.js";
-import { json, methodNotAllowed } from "../../_lib/http.js";
+import { isSameOrigin, json, methodNotAllowed } from "../../_lib/http.js";
 export async function onRequest({ request, env }) {
   if (request.method !== "POST") return methodNotAllowed(["POST"]);
+  if (!isSameOrigin(request)) return json({ error: "Cross-origin request blocked" }, 403);
   const auth = await getAuthenticatedUser(request, env);
   if (!auth.ok) return json({ error: auth.error }, auth.status);
   try {
