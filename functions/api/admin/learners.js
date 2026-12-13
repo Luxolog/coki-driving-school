@@ -12,7 +12,7 @@ export async function onRequest({ request, env }) {
     const status = url.searchParams.get("status");
     const validStatus = ["pending", "active", "suspended", "completed"].includes(status) ? status : null;
     const learners = await access.sql`
-      select l.id, l.learner_number, l.full_name, l.phone, l.status,
+      select l.id, l.learner_number, l.full_name, l.phone, u.email, u."emailVerified" as email_verified, l.status,
              l.approved_at, l.created_at,
              coalesce((
                select a.daily_minutes from public.learner_access_allocations a
@@ -25,9 +25,11 @@ export async function onRequest({ request, env }) {
                where u.learner_id = l.id and u.usage_date = current_date
              ), 0) as seconds_used
       from public.learners l
+      left join neon_auth."user" u on u.id = l.user_id
       where (${query}::text is null or l.learner_number ilike '%' || ${query} || '%'
              or l.full_name ilike '%' || ${query} || '%'
-             or coalesce(l.phone, '') ilike '%' || ${query} || '%')
+             or coalesce(l.phone, '') ilike '%' || ${query} || '%'
+             or coalesce(u.email, '') ilike '%' || ${query} || '%')
         and (${validStatus}::text is null or l.status = ${validStatus})
       order by l.created_at desc
       limit 100
