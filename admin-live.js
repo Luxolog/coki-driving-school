@@ -40,8 +40,14 @@ async function showLearnerDetail(id){
  try{
   const d=await api("/api/admin/learner-detail/"+id),l=d.learner;
   const list=(items,render)=>items.length?items.map(render).join(""):"<li>None recorded</li>";
-  $("learnerDetailContent").innerHTML="<p><strong>"+esc(l.full_name)+"</strong> · "+esc(l.learner_number)+"</p><p>"+esc(l.email||"No email")+" · "+(l.email_verified?"Email verified":"Email not verified")+" · "+esc(l.phone||"No phone")+"</p><p>Status: "+esc(l.status)+" · Registered: "+new Date(l.created_at).toLocaleString()+"</p><h3>Internal school notes</h3><p>"+esc(l.notes||"No notes recorded.")+"</p><h3>Study access history</h3><ul>"+list(d.allocations,a=>"<li>"+Number(a.daily_minutes)+" min/day · "+esc(a.reason)+" · "+(a.is_active?"Active":"Inactive")+" · "+new Date(a.starts_at).toLocaleDateString()+"</li>")+"</ul><h3>Payment history</h3><ul>"+list(d.payments,p=>"<li>R "+(Number(p.amount_cents)/100).toFixed(2)+" · "+esc(p.status)+" · "+esc(p.reference||"No reference")+"</li>")+"</ul><h3>Assessment history</h3><ul>"+list(d.attempts,a=>"<li>"+esc(a.title)+" · "+esc(a.status)+" · "+(a.percentage==null?"No score":esc(a.percentage)+"%")+"</li>")+"</ul>";
+  $("learnerDetailContent").innerHTML="<p><strong>"+esc(l.full_name)+"</strong> · "+esc(l.learner_number)+"</p><p>"+esc(l.email||"No email")+" · "+(l.email_verified?"Email verified":"Email not verified")+" · "+esc(l.phone||"No phone")+"</p><p>Status: "+esc(l.status)+" · Registered: "+new Date(l.created_at).toLocaleString()+"</p><h3>Internal school notes</h3><p>"+esc(l.notes||"No notes recorded.")+"</p><h3>Study access history</h3><ul>"+list(d.allocations,a=>"<li>"+Number(a.daily_minutes)+" min/day · "+esc(a.reason)+" · "+(a.is_active?"Active":"Inactive")+" · "+new Date(a.starts_at).toLocaleDateString()+(a.is_active?" <button data-revoke=\\""+a.id+"\\">Revoke</button>":"")+"</li>")+"</ul><h3>Payment history</h3><ul>"+list(d.payments,p=>"<li>R "+(Number(p.amount_cents)/100).toFixed(2)+" · "+esc(p.status)+" · "+esc(p.reference||"No reference")+"</li>")+"</ul><h3>Assessment history</h3><ul>"+list(d.attempts,a=>"<li>"+esc(a.title)+" · "+esc(a.status)+" · "+(a.percentage==null?"No score":esc(a.percentage)+"%")+"</li>")+"</ul>";
   $("learnerDetail").classList.remove("hidden");
+  document.querySelectorAll("[data-revoke]").forEach(b=>b.addEventListener("click",async()=>{
+   const reason=window.prompt("Why are you revoking this learner access?")||"";
+   if(reason.trim().length<3){msg("globalMessage","A revocation reason is required; no change was made.",true);return;}
+   try{await api("/api/admin/access-revoke/"+b.dataset.revoke,{method:"PATCH",body:JSON.stringify({reason})});msg("globalMessage","Learner access revoked and recorded in audit history.");await Promise.all([showLearnerDetail(id),loadLearners(),loadDashboard(),loadAudit()]);}
+   catch(e){msg("globalMessage",e.message,true);}
+  }));
  }catch(e){msg("globalMessage",e.message,true);}
 }
 $("closeLearnerDetail").addEventListener("click",()=>$("learnerDetail").classList.add("hidden"));
