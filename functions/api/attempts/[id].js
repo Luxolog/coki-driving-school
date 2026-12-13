@@ -37,7 +37,9 @@ export async function onRequest({ request, env, params }) {
         coalesce(jsonb_agg(jsonb_build_object(
           'number', aa.question_number, 'selectedOption', aa.selected_option,
           'answeredAt', aa.answered_at, 'question', q.prompt, 'options', q.options,
-          'diagramImages', q.diagram_images, 'diagramMode', q.diagram_mode
+          'diagramImages', q.diagram_images, 'diagramMode', q.diagram_mode,
+          'correctOptionIndex', case when at.status in ('submitted','timed_out') then q.correct_option_index else null end,
+          'isCorrect', case when at.status in ('submitted','timed_out') then aa.is_correct else null end
         ) order by aa.question_number) filter (where aa.id is not null), '[]'::jsonb) as answers
       from public.assessment_attempts at
       join public.learners l on l.id = at.learner_id
