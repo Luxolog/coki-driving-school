@@ -15,7 +15,8 @@ export async function onRequest({ request, env }) {
     const sql = getSql(env);
     const rows = await sql`
       with eligible as (
-        select l.id as learner_id, d.id as assessment_id, d.duration_seconds, d.question_count
+        select l.id as learner_id, d.id as assessment_id, d.duration_seconds, d.question_count,
+          greatest(0, a.daily_minutes * 60 - coalesce(u.seconds_used, 0))::integer as remaining_seconds
         from public.learners l
         join public.assessment_definitions d on d.code = ${code} and d.is_published = true
         left join public.learner_access_allocations a on a.learner_id = l.id
@@ -24,11 +25,11 @@ export async function onRequest({ request, env }) {
           and u.usage_date = (now() at time zone 'Africa/Johannesburg')::date
         where l.user_id = ${auth.user.id} and l.status = 'active'
           and a.learner_id is not null
-          and (a.daily_minutes * 60 - coalesce(u.seconds_used, 0)) >= d.duration_seconds
+          and (a.daily_minutes * 60 - coalesce(u.seconds_used, 0)) > 0
       ), created as (
         insert into public.assessment_attempts
           (learner_id, assessment_id, started_at, deadline_at, total_questions)
-        select learner_id, assessment_id, now(), now() + make_interval(secs => duration_seconds), question_count
+        select learner_id, assessment_id, now(), now() + make_interval(secs => least(duration_seconds, remaining_seconds)), question_count
         from eligible
         returning id, learner_id, assessment_id, started_at, deadline_at, total_questions
       ), answer_slots as (
