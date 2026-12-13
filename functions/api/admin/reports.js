@@ -115,7 +115,7 @@ export async function onRequest({ request, env }) {
       lines.push(["summary","rejected",s.rejected_payments,0]);
       for (const row of byMethod) lines.push(["payment_method",row.payment_method,row.payment_count,row.confirmed_amount_cents]);
       for (const row of daily) lines.push(["daily",row.collection_date,row.payment_count,row.amount_cents]);
-      const body = lines.map(row => row.map(csvCell).join(",")).join("\\r\\n");
+      const body = lines.map(row => row.map(csvCell).join(",")).join("\r\n");
       return new Response(body, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="coki-financial-summary.csv"', "Cache-Control": "no-store" } });
     }
     return json({ report: "summary", summary: summary[0] || {}, by_method: byMethod, daily_collections: daily, filters: { from, to } });
