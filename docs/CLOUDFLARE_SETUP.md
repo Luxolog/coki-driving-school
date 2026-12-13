@@ -50,6 +50,10 @@ Neon Auth currently trusts the GitHub Pages origin for development. Before testi
 - Existing K53 manual, question bank and practice-test routes remain accessible.
 - Preview and production deployments remain disabled until explicit owner approval.
 
+## First owner account
+
+The first verified owner account must be explicitly promoted by a trusted project owner after account creation. Insert that verified Neon Auth user UUID into `public.admin_members` with role `owner` using a reviewed, private database operation. Do not expose a public owner-registration endpoint and do not hard-code an owner email in application code. Once the owner exists, all further role changes should be performed through audited administrator workflows.
+
 ## Release gate
 
 No deployment has been performed as part of this implementation. Do not run `wrangler pages deploy`, `wrangler deploy`, create a preview deployment, change DNS, or promote a production build without the owner's explicit approval.
