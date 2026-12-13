@@ -28,7 +28,7 @@ button{border:0;border-radius:8px;background:var(--green);color:white;padding:9p
 </div>
 <section id="tab-learners" class="tab active">
 <div class="panel"><div class="formgrid"><label>Search learners<input id="learnerSearch" placeholder="Name, learner number or phone"></label><label>Status<select id="learnerStatus"><option value="">All statuses</option><option>pending</option><option>active</option><option>suspended</option><option>completed</option></select></label><button id="refreshLearners">Refresh learners</button></div></div>
-<div class="panel"><h2>Learner directory</h2><div class="tablewrap"><table><thead><tr><th>Learner</th><th>Status</th><th>Study allocation</th><th>Used today</th><th>Actions</th></tr></thead><tbody id="learnersBody"></tbody></table></div></div>
+<div class="panel"><h2>Learner directory</h2><div class="tablewrap"><table><thead><tr><th>Learner</th><th>Email verification</th><th>Status</th><th>Study allocation</th><th>Used today</th><th>Actions</th></tr></thead><tbody id="learnersBody"></tbody></table></div></div>
 <div class="panel"><h2>Allocate daily study time</h2><form id="allocationForm" class="formgrid"><label>Learner<select id="allocationLearner" required></select></label><label>Minutes per day<input id="allocationMinutes" type="number" min="1" max="1440" value="60" required></label><label>End date/time (optional)<input id="allocationEnd" type="datetime-local"></label><label>Reason<input id="allocationReason" required minlength="3" maxlength="240" placeholder="e.g. Initial learner allocation"></label><button>Save allocation</button></form><div id="allocationMessage"></div></div>
 </section>
 <section id="tab-payments" class="tab">
