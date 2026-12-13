@@ -44,38 +44,13 @@ export async function onRequest({ request, env, params }) {
           )
         returning p.id, p.learner_id, p.amount_cents, p.currency, p.payment_method,
           p.reference, p.status, p.reviewed_at, p.paid_at
-      ), allocation as (
-        update public.learner_access_allocations old
-        set is_active = false
-        where old.learner_id in (select learner_id from changed where status = 'confirmed')
-          and old.is_active = true
-          and exists (select 1 from public.school_access_settings s
-            where s.singleton = true and s.auto_allocate_on_payment = true)
-        returning old.id
-      ), new_allocation as (
-        insert into public.learner_access_allocations
-          (learner_id, daily_minutes, starts_at, ends_at, reason, allocated_by)
-        select c.learner_id, s.daily_minutes, now(),
-          now() + make_interval(days => s.duration_days),
-          'Automatic allocation after payment ' || c.id::text, ${access.user.id}
-        from changed c
-        join public.learners l on l.id = c.learner_id and l.status = 'active'
-        join public.school_access_settings s on s.singleton = true and s.auto_allocate_on_payment = true
-        where c.status = 'confirmed'
-        returning id, learner_id, daily_minutes, starts_at, ends_at
-      ), audit_access as (
-        insert into public.admin_audit_log (actor_user_id, action, entity_type, entity_id, details)
-        select ${access.user.id}, 'learner.access_allocated_after_payment', 'learner', learner_id::text,
-          jsonb_build_object('daily_minutes', daily_minutes, 'starts_at', starts_at, 'ends_at', ends_at)
-        from new_allocation returning id
       ), audit as (
         insert into public.admin_audit_log (actor_user_id, action, entity_type, entity_id, details)
         select ${access.user.id}, 'payment.reviewed', 'payment', id::text,
           jsonb_build_object('status', status, 'reason', nullif(${notes}, ''), 'role', ${access.role})
         from changed returning id
       )
-      select changed.*, new_allocation.id as allocation_id, new_allocation.daily_minutes as allocated_daily_minutes, new_allocation.ends_at as allocation_ends_at
-      from changed left join new_allocation on new_allocation.learner_id = changed.learner_id
+      select changed.* from changed
     `;
     if (!rows.length) {
       const exists = await access.sql`select status from public.payment_records where id = ${id} limit 1`;
