@@ -14,7 +14,8 @@
 2. Run `npm install`.
 3. Create an ignored `.dev.vars` file containing:
    - `DATABASE_URL` — pooled connection string for the Neon implementation branch using `coki_app`.
-   - `NEON_AUTH_BASE_URL` — the implementation branch's Neon Auth base URL.
+   - `NEON_AUTH_BASE_URL` — the implementation branch's Neon Auth issuer URL.
+   - `NEON_AUTH_JWKS_URL` — the JWKS endpoint URL supplied by Neon for that branch.
    - `SA_ID_HMAC_SECRET` — random high-entropy secret used only on the server.
 4. Run `npm run check`.
 5. Run `npx wrangler pages dev .` to serve the static site and Functions locally.
@@ -28,7 +29,8 @@ Add encrypted runtime variables/secrets in Cloudflare Pages settings:
 | Variable | Purpose |
 | --- | --- |
 | `DATABASE_URL` | Pooled Neon connection for `coki_driving_school`, role `coki_app`, implementation branch |
-| `NEON_AUTH_BASE_URL` | Neon Managed Auth URL for the same Neon branch |
+| `NEON_AUTH_BASE_URL` | Neon Managed Auth issuer for the same Neon branch |
+| `NEON_AUTH_JWKS_URL` | Managed Auth JWKS endpoint for JWT verification |
 | `SA_ID_HMAC_SECRET` | HMAC key; never exposed to the browser |
 | `APP_ENV` | Set to `development` until production release is approved |
 
