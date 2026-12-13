@@ -24,7 +24,7 @@ export async function onRequest({ request, env }) {
           and u.usage_date = (now() at time zone 'Africa/Johannesburg')::date
         where l.user_id = ${auth.user.id} and l.status = 'active'
           and a.learner_id is not null
-          and coalesce(u.seconds_used, 0) < a.daily_minutes * 60
+          and (a.daily_minutes * 60 - coalesce(u.seconds_used, 0)) >= d.duration_seconds
       ), created as (
         insert into public.assessment_attempts
           (learner_id, assessment_id, started_at, deadline_at, total_questions)
