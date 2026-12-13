@@ -24,7 +24,7 @@ button{border:0;border-radius:8px;background:var(--green);color:white;padding:9p
 <div id="globalMessage" aria-live="polite"></div>
 <div class="grid" id="metrics"></div>
 <div class="tabs">
-<button data-tab="learners" class="active">Learners</button><button data-tab="payments">Payments</button><button data-tab="attempts">Exam activity</button><button data-tab="assessments">Assessment settings</button>
+<button data-tab="learners" class="active">Learners</button><button data-tab="payments">Payments</button><button data-tab="attempts">Exam activity</button><button data-tab="assessments">Assessment settings</button><button data-tab="audit">Audit history</button>
 </div>
 <section id="tab-learners" class="tab active">
 <div class="panel"><div class="formgrid"><label>Search learners<input id="learnerSearch" placeholder="Name, learner number or phone"></label><label>Status<select id="learnerStatus"><option value="">All statuses</option><option>pending</option><option>active</option><option>suspended</option><option>completed</option></select></label><button id="refreshLearners">Refresh learners</button></div></div>
@@ -41,6 +41,7 @@ button{border:0;border-radius:8px;background:var(--green);color:white;padding:9p
 <section id="tab-assessments" class="tab">
 <div class="panel"><h2>Assessment publication and timing</h2><p class="muted">These are provisional defaults. Confirm the official Coki exam duration and pass mark before publishing any assessment.</p><div class="tablewrap"><table><thead><tr><th>Assessment</th><th>Questions</th><th>Duration (minutes)</th><th>Pass mark (%)</th><th>Published</th><th>Action</th></tr></thead><tbody id="assessmentBody"></tbody></table></div></div>
 </section>
+<section id="tab-audit" class="tab"><div class="panel"><div class="actions"><input id="auditFilter" placeholder="Filter by action"><button id="refreshAudit">Refresh audit history</button></div><div class="tablewrap"><table><thead><tr><th>Time</th><th>Administrator</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead><tbody id="auditBody"></tbody></table></div></div></section>
 </section>
 </main>
 <script type="module" src="./admin-live.js"></script>
