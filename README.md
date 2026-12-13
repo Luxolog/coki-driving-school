@@ -34,7 +34,8 @@ SA_ID_HMAC_SECRET=...
 Configure these encrypted variables/secrets in the Cloudflare Pages project:
 
 - `DATABASE_URL` — pooled Neon connection string for the implementation branch, using role `coki_app`.
-- `NEON_AUTH_BASE_URL` — branch-specific Neon Auth URL.
+- `NEON_AUTH_BASE_URL` — branch-specific Neon Auth issuer URL.
+- `NEON_AUTH_JWKS_URL` — branch-specific Neon Auth JWKS endpoint URL.
 - `SA_ID_HMAC_SECRET` — high-entropy server-only HMAC key.
 - `APP_ENV` — `production` only after the production environment is explicitly approved.
 
@@ -43,7 +44,7 @@ Do not expose any of these as public browser variables. Do not commit credential
 ## API routes
 
 - `GET /api/health` — service/database connectivity check; no secrets or learner data returned.
-- `GET /api/me` — verifies the Neon Managed Auth session and returns the signed-in user's learner profile/access summary.
+- `GET /api/me` — verifies the Neon Managed Auth bearer token and returns the signed-in user's learner profile/access summary.
 - `POST /api/learner/profile` — creates a pending learner profile for the authenticated user.
 
 ## Branch and release policy
