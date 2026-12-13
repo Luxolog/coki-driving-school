@@ -1,0 +1,9 @@
+# Cloudflare Pages project configuration.
+# Pages serves the existing static site and runs Functions from ./functions.
+name = "coki-driving-school"
+compatibility_date = "2026-12-13"
+pages_build_output_dir = "."
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+APP_ENV = "development"
