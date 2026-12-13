@@ -25,3 +25,5 @@ jobs:
         run: npm install --ignore-scripts
       - name: Validate Pages Function syntax
         run: npm run check
+      - name: Bundle Cloudflare Pages Functions
+        run: npm run build:cloudflare
