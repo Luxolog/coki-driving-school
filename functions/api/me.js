@@ -26,7 +26,7 @@ export async function onRequest({ request, env }) {
                select u.seconds_used
                from public.learner_daily_usage u
                where u.learner_id = l.id
-                 and u.usage_date = current_date
+                 and u.usage_date = (now() at time zone 'Africa/Johannesburg')::date
              ), 0) as seconds_used
       from public.learners l
       where l.user_id = ${auth.user.id}
