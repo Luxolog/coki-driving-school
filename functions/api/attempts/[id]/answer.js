@@ -27,7 +27,7 @@ export async function onRequest({ request, env, params }) {
         and l.id = at.learner_id and aa.question_number = ${questionNumber}
         and at.id = ${attemptId} and l.user_id = ${auth.user.id}
         and at.status = 'in_progress' and at.deadline_at > now()
-        and selectedOption < jsonb_array_length(q.options)
+        and ${selectedOption} < jsonb_array_length(q.options)
       returning aa.question_number, aa.answered_at
     `;
     if (!rows.length) return json({ error: "Answer not saved. The attempt may have expired or the question/option is invalid." }, 409);
