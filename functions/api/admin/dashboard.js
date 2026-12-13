@@ -42,7 +42,7 @@ export async function onRequest({ request, env }) {
           coalesce(sum(amount_cents) filter (where status = 'confirmed'), 0)::bigint as confirmed_revenue_cents
         from public.payment_records
       )
-      select ls.*, greatest(ls.total_learners - ast.learners_with_allocation, 0)::integer as learners_without_allocation,
+      select ls.*, greatest(ls.active_learners - ast.learners_with_allocation, 0)::integer as active_learners_without_allocation,
         ast.learners_with_allocation, ats.attempts_started, ats.attempts_completed,
         ats.passed_attempts, ats.failed_attempts, ats.pass_rate_percent,
         ps.pending_payments, ps.confirmed_payments, ps.rejected_payments, ps.confirmed_revenue_cents
