@@ -8,7 +8,8 @@ Coki Driving School is a South African K53 learner-preparation platform. The exi
 - Cloudflare Pages configuration and server-side Pages Functions are in place.
 - Neon Postgres stores learner profiles, access allocations, daily usage, payments, assessments, attempts, answers and audit events.
 - Neon Managed Auth is the identity provider.
-- API foundation includes database health, same-origin Neon Auth proxy, learner registration/session restoration, daily study-time tracking, live school administration, payment review and server-timed assessment workflows.
+- API foundation includes database health, same-origin Neon Auth proxy, learner registration/session restoration, daily study-time tracking, live school administration, manual payment review and server-timed assessment workflows.
+- Payments are recorded manually by school staff. An authorised administrator confirms a payment only after funds are received, then separately allocates learner study time from the Learner directory. Payment confirmation never grants access automatically; proof-of-payment uploads and payment gateway automation are not part of this workflow.
 - Added a learner portal and a live admin workspace; the existing admin preview remains clearly separate and is not treated as live.
 - The original demo, Test 1 and Test 2 question sets are imported into Neon unchanged: 132 questions across the three sets, including source diagram references. Answer keys remain server-side.
 - Assessment definitions are unpublished pending confirmation of official duration and pass-mark settings.
