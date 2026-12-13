@@ -18,7 +18,7 @@ export async function onRequest({ request, env }) {
         order by a.created_at desc limit 1
       ), usage_row as (
         insert into public.learner_daily_usage (learner_id, usage_date, seconds_used, last_activity_at)
-        select learner_id, current_date, 0, now() from allocation
+        select learner_id, (now() at time zone 'Africa/Johannesburg')::date, 0, now() from allocation
         on conflict (learner_id, usage_date) do update
         set seconds_used = public.learner_daily_usage.seconds_used +
           least(60, greatest(0, floor(extract(epoch from (now() - coalesce(public.learner_daily_usage.last_activity_at, now()))))::integer)),
