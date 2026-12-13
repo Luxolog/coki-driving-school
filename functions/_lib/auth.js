@@ -12,8 +12,7 @@ export async function getAuthenticatedUser(request, env) {
     const issuer = env.NEON_AUTH_BASE_URL.replace(/\/+$/, "");
     const jwks = createRemoteJWKSet(new URL(env.NEON_AUTH_JWKS_URL));
     const { payload } = await jwtVerify(match[1], jwks, {
-      issuer,
-      algorithms: ["EdDSA"]
+      issuer
     });
     if (typeof payload.sub !== "string" || !payload.sub) {
       return { ok: false, status: 401, error: "Invalid authentication token" };
