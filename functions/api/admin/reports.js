@@ -4,7 +4,7 @@ import { json, methodNotAllowed } from "../../_lib/http.js";
 function csvCell(value) {
   let text = String(value ?? "");
   // Neutralise spreadsheet formulas in exported user-controlled fields.
-  if (/^[\\s]*[=+\\-@]/.test(text)) text = "'" + text;
+  if (/^\s*[=+@-]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
 
