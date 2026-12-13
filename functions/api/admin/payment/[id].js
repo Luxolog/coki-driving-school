@@ -74,7 +74,8 @@ export async function onRequest({ request, env, params }) {
           jsonb_build_object('status', status, 'reason', nullif(${notes}, ''), 'role', ${access.role})
         from changed returning id
       )
-      select changed.*, new_allocation.id as allocation_id, new_allocation.daily_minutes as allocated_daily_minutes, new_allocation.ends_at as allocation_ends_at\n      from changed left join new_allocation on new_allocation.learner_id = changed.learner_id
+      select changed.*, new_allocation.id as allocation_id, new_allocation.daily_minutes as allocated_daily_minutes, new_allocation.ends_at as allocation_ends_at
+      from changed left join new_allocation on new_allocation.learner_id = changed.learner_id
     `;
     if (!rows.length) {
       const exists = await access.sql`select status from public.payment_records where id = ${id} limit 1`;
