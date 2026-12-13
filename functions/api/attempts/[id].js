@@ -10,29 +10,27 @@ export async function onRequest({ request, env, params }) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "Invalid attempt." }, 400);
   try {
     const sql = getSql(env);
-    const rows = await sql`
-      with target as (
-        select at.id, at.status, at.deadline_at, d.pass_mark_percent
-        from public.assessment_attempts at
-        join public.learners l on l.id = at.learner_id
-        join public.assessment_definitions d on d.id = at.assessment_id
-        where at.id = ${id} and l.user_id = ${auth.user.id}
-      ), scored as (
-        select t.id, t.status, t.deadline_at, t.pass_mark_percent,
+    await sql`
+      update public.assessment_attempts at
+      set status = 'timed_out', submitted_at = now(),
+        score = scored.score, total_questions = scored.total_questions,
+        percentage = case when scored.total_questions > 0 then round((scored.score::numeric / scored.total_questions) * 100, 2) else 0 end,
+        passed = case when scored.total_questions > 0 then (scored.score::numeric / scored.total_questions) * 100 >= scored.pass_mark_percent else false end
+      from (
+        select target.id, target.pass_mark_percent,
           count(aa.id)::integer as total_questions,
           count(aa.id) filter (where aa.is_correct = true)::integer as score
-        from target t left join public.assessment_answers aa on aa.attempt_id = t.id
-        group by t.id, t.status, t.deadline_at, t.pass_mark_percent
-      ), finalized as (
-        update public.assessment_attempts at
-        set status = 'timed_out', submitted_at = now(), score = s.score,
-          total_questions = s.total_questions,
-          percentage = case when s.total_questions > 0 then round((s.score::numeric / s.total_questions) * 100, 2) else 0 end,
-          passed = case when s.total_questions > 0 then (s.score::numeric / s.total_questions) * 100 >= s.pass_mark_percent else false end
-        from scored s
-        where at.id = s.id and s.status = 'in_progress' and s.deadline_at <= now()
-        returning at.id
-      )
+        from public.assessment_attempts target
+        join public.learners l on l.id = target.learner_id
+        join public.assessment_definitions d on d.id = target.assessment_id
+        left join public.assessment_answers aa on aa.attempt_id = target.id
+        where target.id = ${id} and l.user_id = ${auth.user.id}
+          and target.status = 'in_progress' and target.deadline_at <= now()
+        group by target.id, target.pass_mark_percent
+      ) scored
+      where at.id = scored.id
+    `;
+    const rows = await sql`
       select at.id, at.status, at.started_at, at.deadline_at, at.submitted_at,
         at.score, at.total_questions, at.percentage, at.passed,
         d.code, d.title,
