@@ -17,7 +17,7 @@ export async function onRequest({ request, env, params }) {
         percentage = case when scored.total_questions > 0 then round((scored.score::numeric / scored.total_questions) * 100, 2) else 0 end,
         passed = case when scored.total_questions > 0 then (scored.score::numeric / scored.total_questions) * 100 >= scored.pass_mark_percent else false end
       from (
-        select target.id, target.pass_mark_percent,
+        select target.id, d.pass_mark_percent,
           count(aa.id)::integer as total_questions,
           count(aa.id) filter (where aa.is_correct = true)::integer as score
         from public.assessment_attempts target
@@ -26,7 +26,7 @@ export async function onRequest({ request, env, params }) {
         left join public.assessment_answers aa on aa.attempt_id = target.id
         where target.id = ${id} and l.user_id = ${auth.user.id}
           and target.status = 'in_progress' and target.deadline_at <= now()
-        group by target.id, target.pass_mark_percent
+        group by target.id, d.pass_mark_percent
       ) scored
       where at.id = scored.id
     `;
