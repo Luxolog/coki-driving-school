@@ -22,10 +22,9 @@ export async function onRequest({ request, env, params }) {
       update public.assessment_answers aa
       set selected_option = ${String(selectedOption)}, answered_at = now(),
           is_correct = (q.correct_option_index = ${selectedOption})
-      from public.assessment_attempts at
-      join public.learners l on l.id = at.learner_id
-      join public.assessment_questions q on q.id = aa.question_id
-      where aa.attempt_id = at.id and aa.question_number = ${questionNumber}
+      from public.assessment_attempts at, public.learners l, public.assessment_questions q
+      where aa.attempt_id = at.id and q.id = aa.question_id
+        and l.id = at.learner_id and aa.question_number = ${questionNumber}
         and at.id = ${attemptId} and l.user_id = ${auth.user.id}
         and at.status = 'in_progress' and at.deadline_at > now()
         and selectedOption < jsonb_array_length(q.options)
