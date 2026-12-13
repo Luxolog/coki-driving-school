@@ -10,7 +10,7 @@ export async function onRequest({ request, env }) {
   try {
     const sql = getSql(env);
     const rows = await sql`
-      select l.id, l.learner_number, l.status, l.approved_at,
+      select l.id, l.learner_number, l.full_name, l.phone, l.status, l.approved_at,
              l.created_at,
              coalesce((
                select a.daily_minutes
@@ -34,7 +34,7 @@ export async function onRequest({ request, env }) {
     `;
     return json({
       user: { id: auth.user.id, name: auth.user.name ?? null, email: auth.user.email ?? null },
-      learner: rows[0] ?? null
+      learner: rows[0] ? { ...rows[0], remaining_seconds: Math.max(0, Number(rows[0].daily_minutes) * 60 - Number(rows[0].seconds_used)) } : null
     });
   } catch (error) {
     console.error("Coki learner lookup failed:", error?.message || "unknown error");
