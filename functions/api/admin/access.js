@@ -35,7 +35,7 @@ export async function onRequest({ request, env }) {
       disabled as (
         update public.learner_access_allocations
         set is_active = false
-        where learner_id = ${learnerId} and is_active = true
+        where learner_id in (select id from target) and is_active = true
         returning id
       ),
       allocation as (
