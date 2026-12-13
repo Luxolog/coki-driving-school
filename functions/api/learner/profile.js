@@ -67,17 +67,22 @@ export async function onRequest({ request, env }) {
     if (existing.length) return json({ error: "A learner profile already exists for this account." }, 409);
 
     const created = await sql`
-      insert into public.learners
-        (user_id, learner_number, full_name, phone, id_number_hmac, id_number_last4)
-      values
-        (${auth.user.id}, ${learnerNumber}, ${fullName}, ${phone || null}, ${digest}, ${last4})
-      returning id, learner_number, full_name, phone, status, created_at
-    `;
-    await sql`
-      insert into public.admin_audit_log
-        (actor_user_id, action, entity_type, entity_id, details)
-      values
-        (${auth.user.id}, 'learner.profile_created', 'learner', ${created[0].id}, jsonb_build_object('source', 'self_service'))
+      with new_learner as (
+        insert into public.learners
+          (user_id, learner_number, full_name, phone, id_number_hmac, id_number_last4)
+        values
+          (${auth.user.id}, ${learnerNumber}, ${fullName}, ${phone || null}, ${digest}, ${last4})
+        returning id, learner_number, full_name, phone, status, created_at
+      ),
+      audit_event as (
+        insert into public.admin_audit_log
+          (actor_user_id, action, entity_type, entity_id, details)
+        select ${auth.user.id}, 'learner.profile_created', 'learner', id,
+               jsonb_build_object('source', 'self_service')
+        from new_learner
+        returning id
+      )
+      select new_learner.* from new_learner
     `;
     return json({ learner: created[0] }, 201);
   } catch (error) {
