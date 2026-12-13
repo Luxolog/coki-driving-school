@@ -10,7 +10,7 @@
 1. Foundation: Neon Postgres, Managed Auth, migrations, environment separation and server-host decision.
 2. Learners: registration, email verification, learner profiles, SA ID checksum validation, approval and secure access.
 3. Learning content: preserve the current K53 manual, road-sign artwork, question bank and source order.
-4. Practice: imported the existing demo, Test 1 and Test 2 source question sets into Neon (132 questions); original question text, option order, answer indexes and diagram paths retained.
+4. Practice: imported the existing demo, Test 1 and Test 2 source question sets into Neon (132 questions); original question text, option order, answer indexes and diagram paths retained. Added the learner portal and API-based assessment UI.
 5. Timed examination: implemented server-side attempt creation/deadlines, answer persistence, scoring, timeout finalization on attempt restore, and admin deadline extension. Assessment definitions remain unpublished pending owner confirmation of duration/pass mark.
 6. Access control: learner status checks, daily time allocation and heartbeat accounting are implemented; frontend heartbeat integration and edge-case tests remain.
 7. Admin: APIs for learner search/status, payment records/review, attempt monitoring, deadline extension and assessment configuration are implemented. Admin UI and first-owner promotion remain.
