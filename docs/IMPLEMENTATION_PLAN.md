@@ -22,6 +22,6 @@
 - All privileged database access stays server-side.
 - Store SA ID numbers as a keyed HMAC plus last four digits only; validate the 13-digit checksum server-side.
 - Every administrator action that changes access, learner status, payment status or assessment configuration is audited.
-- Payment recording is manual/offline unless the client explicitly approves a gateway later.
+- Payment recording and confirmation are manual/offline. An administrator confirms receipt of funds, then separately allocates learner study time. Payment confirmation must never grant access automatically. Proof-of-payment upload and payment gateway automation are out of scope unless explicitly requested later.
 - No production deployment without explicit owner approval.
 - The GitHub Pages deployment failure on 9 Dec 2026 was caused by the deploy step failing to find the uploaded `github-pages` artifact; investigate and correct CI separately from backend implementation.
