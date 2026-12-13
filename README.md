@@ -1,2 +1,53 @@
+# Coki Driving School
 
-‰"¸¯Šxr(”®w-æ«êÏ­êZ­«b¢r'uê^×§µ*.¶®'œ®w•æ«êì–'Ç©­êZ­«b¢zej×è®gè¬*$ˆ:â¾)àIÈh¢TáŠÊk¢7œ¶¬ŠÛ(ÂzŞ¦‹"¶Šòn¶§v)àjË¶Æ§u×©–Œ¦z{H¶È§ŠØš–Wš®x§ú.Ö­Š‰ğjÇ(¦'~º&¶ˆ§jØb+é®ˆŞr×î¶êŞuëŞ–Šfz{b²)İz—§uéí
+Coki Driving School is a South African K53 learner-preparation platform. The existing static learning experience remains the public content layer; authenticated learner and school-administration features are being added on Cloudflare Pages Functions with Neon Postgres and Neon Managed Auth.
+
+## Current implementation
+
+- Existing K53 manual, road-sign study pages, question bank and practice-test content are retained.
+- Cloudflare Pages configuration and server-side Pages Functions are in place.
+- Neon Postgres stores learner profiles, access allocations, daily usage, payments, assessments, attempts, answers and audit events.
+- Neon Managed Auth is the identity provider.
+- API foundation includes database health, authenticated learner session/profile lookup and learner profile creation.
+- Learner ID numbers are checksum-validated server-side and stored only as keyed HMAC plus last four digits.
+
+## Development
+
+Requirements: Node.js 20+ and npm.
+
+```bash
+npm install
+npm run check
+npx wrangler pages dev .
+```
+
+Set local secrets in an ignored `.dev.vars` file (never commit it):
+
+```dotenv
+DATABASE_URL=postgresql://...
+NEON_AUTH_BASE_URL=https://...neonauth.../coki_driving_school/auth
+SA_ID_HMAC_SECRET=...
+```
+
+## Cloudflare Pages environment
+
+Configure these encrypted variables/secrets in the Cloudflare Pages project:
+
+- `DATABASE_URL` â€” pooled Neon connection string for the implementation branch, using role `coki_app`.
+- `NEON_AUTH_BASE_URL` â€” branch-specific Neon Auth URL.
+- `SA_ID_HMAC_SECRET` â€” high-entropy server-only HMAC key.
+- `APP_ENV` â€” `production` only after the production environment is explicitly approved.
+
+Do not expose any of these as public browser variables. Do not commit credentials.
+
+## API routes
+
+- `GET /api/health` â€” service/database connectivity check; no secrets or learner data returned.
+- `GET /api/me` â€” verifies the Neon Managed Auth session and returns the signed-in user's learner profile/access summary.
+- `POST /api/learner/profile` â€” creates a pending learner profile for the authenticated user.
+
+## Branch and release policy
+
+Implementation work is on `implementation/neon-production-foundation`. The Neon development database branch is `implementation`. No Cloudflare Pages project deployment, Worker deployment, preview publication, DNS change or production release is permitted without the owner's explicit approval.
+
+See [Cloudflare implementation notes](docs/CLOUDFLARE_SETUP.md), [Neon setup](docs/NEON_SETUP.md), and [implementation plan](docs/IMPLEMENTATION_PLAN.md).
