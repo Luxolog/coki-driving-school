@@ -18,7 +18,7 @@ export async function onRequest({ request, env, params }) {
       with changed as (
         update public.assessment_attempts
         set deadline_at = greatest(deadline_at, now()) + make_interval(mins => ${minutes})
-        where id = ${id} and status = 'in_progress'
+        where id = ${id} and status = 'in_progress' and deadline_at > now()
         returning id, deadline_at, learner_id
       ), audit as (
         insert into public.admin_audit_log (actor_user_id, action, entity_type, entity_id, details)
