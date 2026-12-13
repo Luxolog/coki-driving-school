@@ -19,12 +19,17 @@ export async function onRequest({ request, env }) {
           greatest(0, a.daily_minutes * 60 - coalesce(u.seconds_used, 0))::integer as remaining_seconds
         from public.learners l
         join public.assessment_definitions d on d.code = ${code} and d.is_published = true
-        left join public.learner_access_allocations a on a.learner_id = l.id
-          and a.is_active = true and a.starts_at <= now() and (a.ends_at is null or a.ends_at > now())
+        join lateral (
+          select a.daily_minutes
+          from public.learner_access_allocations a
+          where a.learner_id = l.id and a.is_active = true
+            and a.starts_at <= now() and (a.ends_at is null or a.ends_at > now())
+          order by a.created_at desc
+          limit 1
+        ) a on true
         left join public.learner_daily_usage u on u.learner_id = l.id
           and u.usage_date = (now() at time zone 'Africa/Johannesburg')::date
         where l.user_id = ${auth.user.id} and l.status = 'active'
-          and a.learner_id is not null
           and (a.daily_minutes * 60 - coalesce(u.seconds_used, 0)) > 0
       ), created as (
         insert into public.assessment_attempts
