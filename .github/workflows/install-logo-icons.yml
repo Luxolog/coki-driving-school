@@ -1,2 +1,72 @@
-©"{-jYH§jØb–ˆ(‰Ê'²‰éºÈijØlŠx«aŠZ ¢–œ“8©‚+a¹¿ğ¢¹–Œ,ş)ìµ©e–ˆ(‰Ê'³)¥ÂŠä~Z0v+)j×!¥êæŠË"¢{¢{^Û0®+^†ìŠ{-jYe¢
-"r‰ì®éì¢{›º{n•«^²Û-z›'jg‚…ç$¢ëkzš,ŠÚ+Êë±§-Š‰ìıÈ^rJ.¶ş'jgˆËZ–WÚ¾'(©İwk¢'ejéÜ…êâr‰ì®ééÊØhœö"šš+¶‹,†ëb—8©~)^j·!Š÷
+name: Install and validate Coki logo and icons
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - implementation/neon-production-foundation
+    paths:
+      - "assets/coki-placeholder-logo.svg"
+      - "coki-app-icon.svg"
+      - "coki-icon-192.png"
+      - "manifest.webmanifest"
+      - ".github/workflows/install-logo-icons.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coki-brand-assets-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out implementation branch
+        uses: actions/checkout@v4
+
+      - name: Validate logo, app icons and web manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import struct
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          logo_files = [
+              Path("assets/coki-placeholder-logo.svg"),
+              Path("coki-app-icon.svg"),
+          ]
+          for path in logo_files:
+              if not path.is_file() or path.stat().st_size == 0:
+                  raise SystemExit(f"Missing or empty SVG: {path}")
+              ET.parse(path)
+
+          png = Path("coki-icon-192.png")
+          if not png.is_file():
+              raise SystemExit(f"Missing app icon: {png}")
+          raw = png.read_bytes()
+          if raw[:8] != b"\x89PNG\r\n\x1a\n":
+              raise SystemExit("coki-icon-192.png is not a valid PNG file.")
+          width, height = struct.unpack(">II", raw[16:24])
+          if (width, height) != (192, 192):
+              raise SystemExit(f"Expected 192x192 app icon, got {width}x{height}.")
+
+          manifest_path = Path("manifest.webmanifest")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          referenced = {item["src"].removeprefix("./") for item in manifest.get("icons", [])}
+          if "coki-icon-192.png" not in referenced:
+              raise SystemExit("Web manifest does not reference coki-icon-192.png.")
+          if "coki-app-icon.svg" not in referenced:
+              raise SystemExit("Web manifest does not reference coki-app-icon.svg.")
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          for asset in ("coki-app-icon.svg", "manifest.webmanifest"):
+              if asset not in html:
+                  raise SystemExit(f"Homepage does not reference {asset}.")
+
+          print("PASS: both SVGs parse; 192x192 PNG is valid; manifest and homepage references resolve.")
+          PY

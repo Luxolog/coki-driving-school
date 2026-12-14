@@ -1,0 +1,31 @@
+name: Coki learner and admin acceptance tests
+on:
+  push:
+    branches: [implementation/neon-production-foundation]
+    paths:
+      - 'functions/**'
+      - 'learner-portal.js'
+      - 'learner-portal.html'
+      - 'admin-live.js'
+      - 'admin-live.html'
+      - 'tests/coki-acceptance.test.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/coki-acceptance.yml'
+  workflow_dispatch:
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install --ignore-scripts
+      - name: Run learner and admin API acceptance tests
+        run: npm test
+      - name: Run application syntax checks
+        run: npm run check
+      - name: Build Cloudflare Pages Functions bundle
+        run: npm run build:cloudflare

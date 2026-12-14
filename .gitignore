@@ -3,6 +3,9 @@
 # Never put real credentials in example files.
 
 # Environment files
+.dev.vars
+.dev.vars.*
+.wrangler/
 .env
 .env.*
 !.env.example

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coki Learner Portal | K53</title>
+<meta name="description" content="Sign in to your Coki K53 learner portal, access allocated study time and complete practice assessments.">
+<link rel="icon" href="./coki-app-icon.svg" type="image/svg+xml">
+<style>
+:root{--green:#087a42;--red:#d92c32;--ink:#14231b;--muted:#607168;--paper:#f4f7f4;--line:#dfe8e1;--dark:#101b15}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--dark);color:#fff;padding:14px clamp(18px,5vw,60px);border-bottom:4px solid var(--green);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}.brand img{width:48px;height:48px;background:#fff;border-radius:7px}.brand strong{display:block;letter-spacing:.12em}.brand small{display:block;color:#d4e6da;font-size:.72rem}
+header a.back{color:#fff;text-decoration:none;font-size:.9rem}
+main{max-width:1050px;margin:32px auto;padding:0 18px 70px}.intro{margin-bottom:22px}.eyebrow{color:var(--green);font-size:.75rem;font-weight:900;letter-spacing:.14em;text-transform:uppercase}h1{font-size:clamp(2rem,5vw,3rem);line-height:1.08;margin:8px 0}.muted{color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,28px);box-shadow:0 8px 24px #092c1309;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:.9rem;font-weight:750}.field input{width:100%;border:1px solid #ccd9cf;border-radius:9px;padding:12px;font:inherit;background:#fff}
+button,.button{border:0;border-radius:10px;padding:12px 17px;background:var(--green);color:white;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}button.secondary{background:#edf5ef;color:#165b36}button.red{background:var(--red)}button:disabled{opacity:.55;cursor:not-allowed}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.message{padding:11px 13px;border-radius:9px;background:#eef7f0;color:#155d35;margin:12px 0}.error{background:#fff0ef;color:#9c2025}.hidden{display:none!important}
+.pill{display:inline-block;padding:5px 10px;border-radius:99px;background:#e8f5ec;color:#14663a;font-size:.78rem;font-weight:800}.assessment{display:flex;flex-direction:column;gap:10px}.assessment h3{margin:0}.assessment p{margin:0;color:var(--muted);font-size:.9rem}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.timer{font-variant-numeric:tabular-nums;font-weight:900;font-size:1.4rem;color:var(--red);background:#fff1f0;border-radius:10px;padding:8px 13px}
+.question{font-size:1.2rem;font-weight:800;margin:16px 0}.option{display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px solid var(--line);border-radius:10px;margin:9px 0;cursor:pointer}.option input{margin-top:5px;accent-color:var(--green)}.option:has(input:checked){border-color:var(--green);background:#f0f8f2}
+.diagram{max-width:min(100%,360px);max-height:260px;object-fit:contain;display:block;margin:12px 0}.progress{height:7px;background:#e7eee8;border-radius:99px;overflow:hidden}.progress span{display:block;height:100%;background:var(--green);width:0}
+footer{text-align:center;color:var(--muted);font-size:.82rem;padding:24px}
+@media(max-width:560px){header{align-items:flex-start}.brand img{width:40px;height:40px}.panel{padding:17px}.timer{font-size:1.2rem}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="./"><img src="./coki-app-icon.svg" alt=""><span><strong>COKI DRIVING SCHOOL</strong><small>THE K53 LEARNER PORTAL</small></span></a>
+<a class="back" href="./">← Back to home</a>
+</header>
+<main>
+<div class="intro"><div class="eyebrow">Learner access</div><h1>Your K53 learning space</h1><p class="muted">Sign in to access your approved study time, practice assessments and results.</p></div>
+
+<section class="panel" id="authPanel">
+<div class="topline"><h2 id="authTitle">Sign in</h2><span class="pill">Secure learner access</span></div>
+<div id="authMessage" aria-live="polite"></div>
+<form id="authForm">
+<div id="nameField" class="field hidden"><label for="name">Full name</label><input id="name" autocomplete="name" maxlength="120"></div>
+<div class="field"><label for="email">Email address</label><input id="email" type="email" required autocomplete="email"></div>
+<div class="field"><label for="password">Password</label><input id="password" type="password" required minlength="8" autocomplete="current-password"></div>
+<div class="field hidden" id="otpField"><label for="otp">Email verification code</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8"></div>
+<div class="actions"><button id="authSubmit" type="submit">Sign in</button><button id="switchMode" type="button" class="secondary">Create account</button><button id="verifyButton" type="button" class="secondary hidden">Verify email</button></div>
+</form>
+</section>
+
+<section class="panel hidden" id="profilePanel">
+<h2>Complete your learner profile</h2><p class="muted">Your profile is sent securely to Coki for approval. Your full ID number is validated in memory and is not stored in the database.</p>
+<div id="profileMessage" aria-live="polite"></div>
+<form id="profileForm">
+<div class="field"><label for="fullName">Full name</label><input id="fullName" required maxlength="120"></div>
+<div class="field"><label for="phone">Phone number</label><input id="phone" type="tel" maxlength="30"></div>
+<div class="field"><label for="idNumber">South African ID number (optional)</label><input id="idNumber" inputmode="numeric" maxlength="13" autocomplete="off"></div>
+<button type="submit">Submit learner profile</button>
+</form>
+</section>
+
+<section class="panel hidden" id="dashboardPanel">
+<div class="topline"><div><h2 id="welcome">Welcome</h2><p class="muted" id="learnerMeta"></p></div><button id="signOut" class="secondary" type="button">Sign out</button></div>
+<div id="dashboardMessage" aria-live="polite"></div>
+<div class="grid" id="learnerStats"></div>
+<h2>Available assessments</h2><div class="grid" id="assessments"></div>
+<h2>Assessment history</h2><div class="grid" id="attemptHistory"><p class="muted">Your completed and in-progress attempts will appear here.</p></div>
+</section>
+
+<section class="panel hidden" id="examPanel">
+<div class="topline"><div><span class="pill" id="examName">K53 Assessment</span><p class="muted" id="examProgress"></p></div><div class="timer" id="timer">--:--</div></div>
+<div class="progress"><span id="progressBar"></span></div>
+<div id="questionArea"></div>
+<div class="actions"><button id="previousQuestion" class="secondary" type="button">Previous</button><button id="nextQuestion" type="button">Next</button><button id="submitExam" class="red" type="button">Submit assessment</button></div>
+<div id="examMessage" aria-live="polite"></div>
+</section>
+
+<section class="panel hidden" id="resultPanel">
+<div class="eyebrow">Assessment result</div><h2 id="resultTitle">Assessment submitted</h2><div id="resultDetails"></div><div class="actions"><button id="backDashboard" type="button">Return to dashboard</button></div>
+</section>
+</main>
+<footer>Coki Driving School · K53 Learner Preparation</footer>
+
+<script type="module" src="./learner-portal.js"></script>
+</body>
+</html>

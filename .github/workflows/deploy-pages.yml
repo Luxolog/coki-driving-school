@@ -1,8 +1,11 @@
 name: Deploy Coki site to GitHub Pages
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      owner_approval:
+        description: "Type APPROVE only after explicit owner authorization to deploy"
+        required: true
+        type: string
 permissions:
   actions: read
   contents: read
@@ -12,7 +15,19 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
+  approval:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require explicit owner approval
+        env:
+          OWNER_APPROVAL: ${{ inputs.owner_approval }}
+        run: |
+          if [ "$OWNER_APPROVAL" != "APPROVE" ]; then
+            echo "Deployment blocked: explicit owner approval is required."
+            exit 1
+          fi
   deploy:
+    needs: approval
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

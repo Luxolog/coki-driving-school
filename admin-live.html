@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-ZA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coki School Admin | Live Workspace</title><link rel="icon" href="./coki-app-icon.svg" type="image/svg+xml">
+<style>
+:root{--green:#087a42;--red:#d92c32;--ink:#14231b;--muted:#607168;--paper:#f4f7f4;--line:#dfe8e1;--dark:#101b15}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{background:var(--dark);color:white;padding:14px clamp(16px,4vw,48px);display:flex;align-items:center;justify-content:space-between;border-bottom:4px solid var(--green);gap:12px}
+.brand{display:flex;align-items:center;gap:12px;color:white;text-decoration:none}.brand img{width:42px;height:42px;background:#fff;border-radius:6px}.brand strong{display:block;letter-spacing:.12em}.brand small{display:block;color:#d5e4da;font-size:.72rem}
+main{max-width:1300px;margin:28px auto;padding:0 18px 60px}.intro{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}.intro h1{font-size:clamp(1.8rem,4vw,2.7rem);margin:0}.muted{color:var(--muted)}.pill{display:inline-block;border-radius:99px;padding:5px 10px;background:#e7f5eb;color:#12663a;font-size:.75rem;font-weight:800}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;margin:15px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:1.6rem;margin-top:5px}
+input,select{font:inherit;padding:10px;border:1px solid #ccd8ce;border-radius:8px;background:white;max-width:100%}label{font-weight:700;font-size:.86rem;display:grid;gap:5px}
+button{border:0;border-radius:8px;background:var(--green);color:white;padding:9px 12px;font:inherit;font-weight:750;cursor:pointer}button.secondary{background:#eaf3ed;color:#165c36}button.danger{background:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}.tabs button.active{background:var(--dark);color:white}.tab{display:none}.tab.active{display:block}
+.message{padding:10px 12px;border-radius:8px;background:#eef7f0;color:#165b36;margin:10px 0}.error{background:#fff0ef;color:#9c2025}.hidden{display:none!important}
+@media(max-width:600px){header{align-items:flex-start}.panel{padding:14px}}
+</style></head><body>
+<header><a class="brand" href="./"><img src="./coki-app-icon.svg" alt=""><span><strong>COKI DRIVING SCHOOL</strong><small>LIVE ADMIN WORKSPACE</small></span></a><div class="actions"><a href="./" style="color:white;text-decoration:none;padding:8px">Home</a><button id="logout" class="secondary hidden">Sign out</button></div></header>
+<main>
+<div class="intro"><div><span class="pill">LIVE DATA · ADMIN ONLY</span><h1>School administration</h1><p class="muted">Manage learner access, payments, assessments and examination activity.</p></div></div>
+<section id="login" class="panel"><h2>Administrator sign in</h2><div id="loginMessage" aria-live="polite"></div><form id="loginForm" class="formgrid"><label>Email<input id="email" type="email" required autocomplete="username"></label><label>Password<input id="password" type="password" required autocomplete="current-password"></label><button>Sign in</button></form></section>
+<section id="workspace" class="hidden">
+<div id="globalMessage" aria-live="polite"></div>
+<div class="grid" id="metrics"></div>
+<div class="tabs">
+<button data-tab="learners" class="active">Learners</button><button data-tab="payments">Payments</button><button data-tab="attempts">Exam activity</button><button data-tab="assessments">Assessment settings</button><button data-tab="reports">Reports</button><button data-tab="audit">Audit history</button>
+</div>
+<section id="tab-learners" class="tab active">
+<div class="panel"><div class="formgrid"><label>Search learners<input id="learnerSearch" placeholder="Name, learner number or phone"></label><label>Status<select id="learnerStatus"><option value="">All statuses</option><option>pending</option><option>active</option><option>suspended</option><option>completed</option></select></label><button id="refreshLearners">Refresh learners</button></div></div>
+<div class="panel"><h2>Learner directory</h2><div class="tablewrap"><table><thead><tr><th>Learner</th><th>Email verification</th><th>Status</th><th>Study allocation</th><th>Used today</th><th>Actions</th></tr></thead><tbody id="learnersBody"></tbody></table></div></div>
+<div class="panel"><h2>Allocate daily study time</h2><form id="allocationForm" class="formgrid"><label>Learner<select id="allocationLearner" required></select></label><label>Minutes per day<input id="allocationMinutes" type="number" min="1" max="1440" value="60" required></label><label>End date/time (optional)<input id="allocationEnd" type="datetime-local"></label><label>Reason<input id="allocationReason" required minlength="3" maxlength="240" placeholder="e.g. Initial learner allocation"></label><button>Save allocation</button></form><div id="allocationMessage"></div></div>
+<div class="panel hidden" id="learnerDetail"><div class="actions"><h2 style="margin-right:auto">Learner details</h2><button id="closeLearnerDetail" class="secondary">Close</button></div><div id="learnerDetailContent"></div></div>
+</section>
+<section id="tab-payments" class="tab">
+<div class="panel"><h2>Record payment</h2><form id="paymentForm" class="formgrid"><label>Learner<select id="paymentLearner" required></select></label><label>Amount (R)<input id="paymentAmount" type="number" min="1" step=".01" required></label><label>Method<select id="paymentMethod"><option value="eft">EFT</option><option value="cash">Cash</option><option value="card">Card</option><option value="other">Other</option></select></label><label>Reference<input id="paymentReference" maxlength="120"></label><label>Notes<input id="paymentNotes" maxlength="500"></label><button>Record payment</button></form><div id="paymentMessage"></div></div>
+<div class="panel"><p class="muted">When payment is received, the administrator selects Confirm paid. Then allocate study time separately in the Learner directory. Payment confirmation alone does not grant access.</p></div><div class="panel"><h2>Payment records</h2><div class="actions"><select id="paymentStatus"><option value="">All payments</option><option>pending</option><option>confirmed</option><option>rejected</option><option>refunded</option></select><button id="refreshPayments">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Learner</th><th>Amount</th><th>Method</th><th>Reference</th><th>Status</th><th>Action</th></tr></thead><tbody id="paymentsBody"></tbody></table></div></div>
+</section>
+<section id="tab-attempts" class="tab">
+<div class="panel"><div class="actions"><select id="attemptStatus"><option value="">All attempts</option><option>in_progress</option><option>submitted</option><option>timed_out</option><option>cancelled</option></select><button id="refreshAttempts">Refresh activity</button></div><div class="tablewrap"><table><thead><tr><th>Learner</th><th>Assessment</th><th>Status</th><th>Progress</th><th>Deadline</th><th>Result</th><th>Extend</th></tr></thead><tbody id="attemptsBody"></tbody></table></div></div>
+</section>
+<section id="tab-assessments" class="tab">
+<div class="panel"><h2>Assessment publication and timing</h2><p class="muted">These are provisional defaults. Confirm the official Coki exam duration and pass mark before publishing any assessment.</p><div class="tablewrap"><table><thead><tr><th>Assessment</th><th>Questions</th><th>Duration (minutes)</th><th>Pass mark (%)</th><th>Published</th><th>Action</th></tr></thead><tbody id="assessmentBody"></tbody></table></div></div>
+</section>
+<section id="tab-reports" class="tab"><div class="panel"><h2>School reports</h2><div class="formgrid"><label>Report<select id="reportType"><option value="summary">Financial summary</option><option value="payments">Payments</option><option value="registrations">Learner registrations</option><option value="assessments">Assessment performance</option></select></label><label>From date<input id="reportFrom" type="date"></label><label>To date<input id="reportTo" type="date"></label><button id="runReport">Generate report</button><button id="downloadReport" class="secondary">Download CSV</button></div><div id="reportMessage" aria-live="polite"></div><div id="reportSummary" class="grid"></div><div class="tablewrap"><table><thead id="reportHead"></thead><tbody id="reportBody"></tbody></table></div></div></section>
+<section id="tab-audit" class="tab"><div class="panel"><div class="actions"><input id="auditFilter" placeholder="Filter by action"><button id="refreshAudit">Refresh audit history</button></div><div class="tablewrap"><table><thead><tr><th>Time</th><th>Administrator</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead><tbody id="auditBody"></tbody></table></div></div></section>
+</section>
+</main>
+<script type="module" src="./admin-live.js"></script>
+</body></html>
