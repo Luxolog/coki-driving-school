@@ -1,27 +1,36 @@
-# Coki Driving School — Dedicated implementation plan
+# Coki Driving School — Implementation and release plan
 
-## Working branch
+## Current working environment
 - GitHub branch: `implementation/neon-production-foundation`
-- Base: `main`
-- Neon development branch: `implementation`
+- Base branch: `main` (not merged)
 - Neon project: `coki-driving-school`
+- Neon database branch: `implementation`
+- Deployment status: no preview or production deployment has been made.
 
-## Build milestones
-1. Foundation: Neon Postgres, Managed Auth, migrations, environment separation and server-host decision.
-2. Learners: registration, email verification, learner profiles, SA ID checksum validation, approval and secure access.
-3. Learning content: preserve the current K53 manual, road-sign artwork, question bank and source order.
-4. Practice: imported the existing demo, Test 1 and Test 2 source question sets into Neon (132 questions); original question text, option order, answer indexes and diagram paths retained. Added the learner portal and API-based assessment UI.
-5. Timed examination: implemented server-side attempt creation/deadlines, answer persistence, scoring, timeout finalization on attempt restore, and admin deadline extension. Assessment definitions remain unpublished pending owner confirmation of duration/pass mark.
-6. Access control: learner status checks, daily time allocation and heartbeat accounting are implemented; frontend heartbeat integration and edge-case tests remain.
-7. Admin: APIs for learner search/status, payment records/review, attempt monitoring, deadline extension and assessment configuration are implemented. Admin UI and first-owner promotion remain.
-8. Acceptance: login UI integration, SMTP production setup, security review, accessibility/mobile tests, end-to-end tests, Cloudflare project configuration and deployment approval remain.
+## Implemented in the repository
+1. **Platform foundation:** Neon Postgres and Managed Auth integration, server-side API routes, environment separation, Cloudflare Pages Functions configuration and restricted application database role.
+2. **Learner onboarding:** email/password authentication flow, email verification through Neon Auth, learner profile creation, SA ID checksum validation and privacy-preserving HMAC plus last-four storage.
+3. **Learner access:** admin approval/status controls, daily study-time allocation, South African timezone usage accounting, access expiry/revocation checks and learner dashboard.
+4. **K53 learning content:** 132 imported questions across demo, Test 1 and Test 2, preserving original wording, options, ordering and diagram references. Assessment answer keys remain server-side.
+5. **Timed assessments:** server-timed attempts, answer persistence, scoring, deadline enforcement, timeout finalisation, attempt restore/history and admin deadline extension. Recent learner UI changes sequence answer saves and block manual submission while failed saves remain unresolved.
+6. **Administration:** live admin workspace for learner directory, learner details, payment recording/review, access allocation, assessment activity/configuration, reports/CSV exports and audit history.
+7. **Payments:** manual/offline payment recording and review. Confirming a payment does not grant study access; an administrator separately allocates time.
+8. **Quality checks:** automated learner/admin API acceptance tests, syntax checks, Cloudflare Functions bundle build and security scanning. Latest completed checks passed on commit `b509ca35c1f77bc616d7323114c3edb8eb6fbe18`.
 
-## Non-negotiable safeguards
-- Do not replace or delete existing learning content or original image assets.
-- Do not treat browser localStorage as the source of truth for learner identity, time limits, payments or assessment outcomes.
-- All privileged database access stays server-side.
-- Store SA ID numbers as a keyed HMAC plus last four digits only; validate the 13-digit checksum server-side.
-- Every administrator action that changes access, learner status, payment status or assessment configuration is audited.
-- Payment recording and confirmation are manual/offline. An administrator confirms receipt of funds, then separately allocates learner study time. Payment confirmation must never grant access automatically. Proof-of-payment upload and payment gateway automation are out of scope unless explicitly requested later.
-- No production deployment without explicit owner approval.
-- The GitHub Pages deployment failure on 9 Dec 2026 was caused by the deploy step failing to find the uploaded `github-pages` artifact; investigate and correct CI separately from backend implementation.
+## Remaining work before handover
+1. **Confirm exam rules:** owner must confirm official duration and pass mark for each assessment. Until then, keep all assessment definitions unpublished.
+2. **First owner access:** create and verify the intended owner's Neon Auth account, confirm its UUID, then run the guarded manual promotion procedure in [First Owner Setup](./FIRST_OWNER_SETUP.md). No owner has been promoted yet.
+3. **Production email:** choose/confirm the approved Coki sender address and SMTP provider, configure credentials as encrypted hosting secrets, and test verification and password-reset delivery. Do not place secrets in Git.
+4. **Database migration:** review and apply migration `0007_one_active_attempt_per_learner.sql` to the implementation branch only after explicit owner approval. It enforces one in-progress attempt per learner.
+5. **Environment configuration:** confirm the actual Cloudflare Pages project and production hostname, configure implementation-branch secrets and Neon Auth trusted origins, and verify the Pages/Functions routing. No deployment or DNS changes without explicit approval.
+6. **End-to-end acceptance:** test learner registration, verification, sign-in/reset, profile approval, allocation, daily usage, assessment save/restore/submit/timeout, admin payment review, access revocation, reports, mobile/accessibility and email delivery against the implementation environment.
+7. **Release decision:** resolve all test findings, record owner acceptance, and obtain explicit approval before any preview or production deployment or merge to `main`.
+
+## Important scope and safeguards
+- Keep original K53 learning content, road-sign artwork, question bank and source order intact.
+- Do not store full South African ID numbers or expose them in logs.
+- All privileged database access remains server-side.
+- Admin actions affecting learners, access, payments or assessment configuration must be audited.
+- Payment recording and confirmation remain manual/offline; no payment gateway automation or proof-of-payment upload is in scope.
+- Do not apply migration `0007`, change production secrets, merge to `main`, change DNS, or deploy without the required explicit approval.
+- Android APK packaging is out of scope.
