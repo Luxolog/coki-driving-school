@@ -13,6 +13,33 @@ export async function onRequest({ request, env }) {
   if (!/^(demo|test1|test2)$/.test(code)) return json({ error: "Choose a valid assessment." }, 400);
   try {
     const sql = getSql(env);
+    // Close expired attempts before checking the one-active-attempt guard.
+    // The partial unique index is the final concurrency-safe backstop.
+    await sql`
+      with expired as (
+        select at.id, at.total_questions, d.pass_mark_percent
+        from public.assessment_attempts at
+        join public.learners l on l.id = at.learner_id
+        join public.assessment_definitions d on d.id = at.assessment_id
+        where l.user_id = ${auth.user.id}
+          and at.status = 'in_progress'
+          and at.deadline_at <= now()
+        for update of at
+      ), scored as (
+        select e.id, e.total_questions, e.pass_mark_percent,
+          count(aa.id) filter (where aa.is_correct = true)::integer as score
+        from expired e
+        left join public.assessment_answers aa on aa.attempt_id = e.id
+        group by e.id, e.total_questions, e.pass_mark_percent
+      )
+      update public.assessment_attempts at
+      set status = 'timed_out', submitted_at = now(),
+          score = s.score, total_questions = s.total_questions,
+          percentage = case when s.total_questions > 0 then round((s.score::numeric / s.total_questions) * 100, 2) else 0 end,
+          passed = case when s.total_questions > 0 then (s.score::numeric / s.total_questions) * 100 >= s.pass_mark_percent else false end
+      from scored s
+      where at.id = s.id and at.status = 'in_progress'
+    `;
     const rows = await sql`
       with eligible as (
         select l.id as learner_id, d.id as assessment_id, d.duration_seconds, d.question_count,
@@ -59,7 +86,18 @@ export async function onRequest({ request, env }) {
       left join public.assessment_questions q on q.assessment_id = c.assessment_id
       group by c.id, c.started_at, c.deadline_at, c.total_questions, d.code, d.title, d.pass_mark_percent
     `;
-    if (!rows.length) return json({ error: "Your account is not active, has no allocated study time, already has an assessment in progress, or this assessment is not available." }, 403);
+    if (!rows.length) {
+      const active = await sql`
+        select at.id, at.deadline_at, d.code, d.title
+        from public.assessment_attempts at
+        join public.learners l on l.id = at.learner_id
+        join public.assessment_definitions d on d.id = at.assessment_id
+        where l.user_id = ${auth.user.id} and at.status = 'in_progress'
+        order by at.started_at desc limit 1
+      `;
+      if (active.length) return json({ error: "You already have an assessment in progress. Resume it before starting another.", activeAttempt: active[0] }, 409);
+      return json({ error: "Your account is not active, has no allocated study time, or this assessment is not available." }, 403);
+    }
     return json({ attempt: rows[0] }, 201);
   } catch (e) {
     if (e?.code === "23505") return json({ error: "You already have an assessment in progress. Resume or submit that assessment before starting another." }, 409);
