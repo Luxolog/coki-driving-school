@@ -1,4 +1,71 @@
-©"{-jYJçw(Úè•Øš‚¶¦²‰éºÈijØljË¶ÏÜ¢{k¢Wbj
-ÚšÏâ§jØbr‰í®‰]‰¨+jk+y§rÎ*`ŠØnoü(®Gå£?Š{-jY\¢{k¢Wbj
-ÚšÌ¦—
-+‘ùhÁØ¬¥«\†—«š+,Š‰ìr‰íz{lÂ¸­z:²)ìµ©ev& ­©¬®éì¢{›º{n•«^²Û-z›'jg‚…ç$¢ëkzš,ŠÚ+Êë±§-Š‰ìıÈ^rJ.¶ş'jg„ÆÚÚrÖ§v)ìµ©e­êeiÇ¦z{b™¨²»§§+a¢sØŠjh®Ú,Î*_ŠWš­Èb½
+name: Install and validate K53 control diagrams
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - implementation/neon-production-foundation
+    paths:
+      - "assets/control-diagrams/**"
+      - ".github/workflows/install-control-diagrams.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coki-control-diagrams-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-install:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out implementation branch
+        uses: actions/checkout@v4
+
+      - name: Validate supplied control diagram assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile
+
+          root = Path("assets/control-diagrams")
+          required = [
+              "light vehicle.jpeg",
+              "heavy vehicle.jpeg",
+              "motorcycle.jpeg",
+              "light-motor-controls-212.png",
+              "light-motor-controls-230.png",
+              "motorcycle-controls.png",
+          ]
+          missing = [name for name in required if not (root / name).is_file()]
+          if missing:
+              raise SystemExit("Missing control diagram files: " + ", ".join(missing))
+
+          archive = root / "inganathi-control-diagrams-ready.zip"
+          if not archive.is_file():
+              raise SystemExit(f"Missing source archive: {archive}")
+          with zipfile.ZipFile(archive) as bundle:
+              bad = bundle.testzip()
+              if bad:
+                  raise SystemExit(f"Corrupt ZIP member: {bad}")
+              image_members = [
+                  name for name in bundle.namelist()
+                  if name.lower().endswith((".png", ".jpg", ".jpeg", ".webp"))
+              ]
+              if not image_members:
+                  raise SystemExit("The source archive contains no supported image files.")
+
+          print(f"PASS: {len(required)} required diagram files present; source ZIP integrity verified; {len(image_members)} archived images found.")
+          PY
+
+      - name: Confirm optimized diagram variants are available
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "assets/control-diagrams/light vehicle.webp"
+          test -s "assets/control-diagrams/heavy vehicle.webp"
+          test -s "assets/control-diagrams/motorcycle.webp"
+          echo "PASS: optimized vehicle-control diagrams are present."
