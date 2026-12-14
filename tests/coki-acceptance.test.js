@@ -153,3 +153,22 @@ test("manual submission rejects unanswered questions while timed-out submissions
   assert.match(submit, /unansweredQuestions/);
   assert.match(submit, /}, 422\)/);
 });
+
+test("daily study-time limits remain server-enforced across heartbeats and assessment deadlines", async () => {
+  const heartbeat = await readFile(new URL("../functions/api/learner/heartbeat.js", import.meta.url), "utf8");
+  const start = await readFile(new URL("../functions/api/attempts/start.js", import.meta.url), "utf8");
+  const answer = await readFile(new URL("../functions/api/attempts/[id]/answer.js", import.meta.url), "utf8");
+  assert.match(heartbeat, /seconds_used = public\.learner_daily_usage\.seconds_used \+/);
+  assert.match(heartbeat, /least\(60,/);
+  assert.match(start, /least\(duration_seconds, remaining_seconds\)/);
+  assert.match(answer, /at\.deadline_at > now\(\)/);
+});
+
+test("assessment review hides answer keys until completion and admin authorization is role-based", async () => {
+  const attempt = await readFile(new URL("../functions/api/attempts/[id].js", import.meta.url), "utf8");
+  const admin = await readFile(new URL("../functions/_lib/admin.js", import.meta.url), "utf8");
+  assert.match(attempt, /case when at\.status in \('submitted','timed_out'\) then q\.correct_option_index else null end/);
+  assert.match(attempt, /case when at\.status in \('submitted','timed_out'\) then aa\.is_correct else null end/);
+  assert.match(admin, /from public\.admin_members/);
+  assert.match(admin, /allowedRoles\.includes\(role\)/);
+});
