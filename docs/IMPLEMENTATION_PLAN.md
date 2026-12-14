@@ -15,7 +15,7 @@
 5. **Timed assessments:** server-timed attempts, answer persistence, scoring, deadline enforcement, timeout finalisation, attempt restore/history and admin deadline extension. Recent learner UI changes sequence answer saves and block manual submission while failed saves remain unresolved.
 6. **Administration:** live admin workspace for learner directory, learner details, payment recording/review, access allocation, assessment activity/configuration, reports/CSV exports and audit history.
 7. **Payments:** manual/offline payment recording and review. Confirming a payment does not grant study access; an administrator separately allocates time.
-8. **Quality checks:** automated learner/admin API acceptance tests, syntax checks, Cloudflare Functions bundle build and security scanning. Latest completed checks passed on commit `b509ca35c1f77bc616d7323114c3edb8eb6fbe18`.
+8. **Quality checks:** automated learner/admin API acceptance tests, syntax checks, Cloudflare Functions bundle build and security scanning. Latest completed checks passed on commit `d41a0fa02776bfe398201839d2a3f082b915519c`, including expanded authentication coverage for the remaining admin routes.
 
 ## Remaining work before handover
 1. **Confirm exam rules:** owner must confirm official duration and pass mark for each assessment. Until then, keep all assessment definitions unpublished.
