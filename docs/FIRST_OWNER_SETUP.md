@@ -3,10 +3,12 @@
 This is a one-time, manually reviewed setup step for the implementation environment. There is intentionally no public owner-registration endpoint.
 
 ## Before starting
-1. Create the intended owner's account through the learner sign-in page.
-2. Complete Neon email verification for that account.
-3. Confirm the email address with the project owner through a trusted channel.
+1. The designated first-owner email is `gozongol@gmail.com`.
+2. Create the account through the Coki learner sign-in page using that email address.
+3. Complete Neon email verification for that account.
 4. Obtain the user's UUID from the Neon Auth user record. Do not share database credentials or session tokens.
+
+The account has not yet been registered or promoted. The owner must control the password and verification process.
 
 ## Verify the account
 Run this read-only query in the **Coki implementation branch** database, replacing the email with the confirmed owner email:
@@ -14,7 +16,7 @@ Run this read-only query in the **Coki implementation branch** database, replaci
 ```sql
 SELECT id, name, email, "emailVerified"
 FROM neon_auth."user"
-WHERE lower(email) = lower('REPLACE-WITH-CONFIRMED-OWNER-EMAIL');
+WHERE lower(email) = lower('gozongol@gmail.com');
 ```
 
 Proceed only if exactly one row is returned and `emailVerified = true`. Record the UUID for the reviewed promotion step.
