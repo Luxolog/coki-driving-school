@@ -1,0 +1,68 @@
+name: Deploy Coki to Cloudflare Pages (manual approval only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      owner_approval:
+        description: "Type APPROVE only when you explicitly authorise this staging deployment"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coki-cloudflare-staging
+  cancel-in-progress: false
+
+jobs:
+  approval:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enforce branch and explicit approval
+        env:
+          OWNER_APPROVAL: ${{ inputs.owner_approval }}
+          SOURCE_REF: ${{ github.ref }}
+        run: |
+          if [ "$SOURCE_REF" != "refs/heads/implementation/neon-production-foundation" ]; then
+            echo "Blocked: deployment can only run from implementation/neon-production-foundation."
+            exit 1
+          fi
+          if [ "$OWNER_APPROVAL" != "APPROVE" ]; then
+            echo "Blocked: exact owner approval is required."
+            exit 1
+          fi
+
+  deploy-staging:
+    needs: approval
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out approved implementation branch
+        uses: actions/checkout@v4
+        with:
+          ref: implementation/neon-production-foundation
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --ignore-scripts
+
+      - name: Run application checks
+        run: npm run check
+
+      - name: Build Cloudflare Pages Functions
+        run: npm run build:cloudflare
+
+      - name: Deploy staging branch to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "Missing CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID repository secret."
+            exit 1
+          fi
+          npx wrangler pages deploy . --project-name=coki-driving-school --branch=coki-staging --commit-dirty=true
