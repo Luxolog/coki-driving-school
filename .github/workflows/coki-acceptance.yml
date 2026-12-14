@@ -4,6 +4,10 @@ on:
     branches: [implementation/neon-production-foundation]
     paths:
       - 'functions/**'
+      - 'learner-portal.js'
+      - 'learner-portal.html'
+      - 'admin-live.js'
+      - 'admin-live.html'
       - 'tests/coki-acceptance.test.js'
       - 'package.json'
       - 'package-lock.json'
