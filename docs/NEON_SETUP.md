@@ -21,11 +21,11 @@ Neon Managed Auth is provisioned on the implementation branch. Its current confi
 - Password reset revokes existing sessions.
 - Trusted origins: `https://luxolog.github.io` and `https://coki-driving-school.pages.dev` (the latter is the planned Pages hostname; hosting project creation/deployment is not yet verified).
 - Localhost allowed for development.
-- Current email provider: Neon shared sender, `auth@mail.myneon.app` (development/pre-production only).
+- Current email provider: Neon shared sender, `auth@mail.myneon.app` (development/pre-production only). This does **not** send from the required `support@ekhayatech.co.za` address.
 
 The implementation branch's Neon Auth base URL and JWKS URL are available from Neon configuration. Store these as server-side runtime variables named `NEON_AUTH_BASE_URL` and `NEON_AUTH_JWKS_URL`.
 
-A branded production sender has not yet been configured. Before production email delivery, obtain the approved Coki SMTP host, port, username, password and sender address, then configure them in Neon Auth's email provider settings. Do not place SMTP credentials in Git or public browser variables.
+**Required sender identity:** all Coki application emails, including registration OTPs and password-reset messages, must send from `support@ekhayatech.co.za` with display name `Coki Driving School`. The shared Neon sender cannot apply this custom From address: an attempted shared-sender override was ignored and the verified configuration remains `auth@mail.myneon.app`. Before owner registration, configure Neon Auth with the standard SMTP provider using the mailbox's actual SMTP host, port, username and password, and `support@ekhayatech.co.za` as sender. These SMTP connection details have not been supplied, so this configuration and delivery test remain blocked. Do not guess the host, use an unverified sender, or place SMTP credentials in Git or public browser variables.
 
 ## Application environment variables
 The current Pages Functions code requires:
@@ -72,3 +72,19 @@ Validation completed on 14 December 2026:
 - PostgreSQL EXPLAIN parsing for the expiry and submission queries: passed.
 
 These are code, build, and database-structure checks. They do not replace the real-browser learner journey or owner email-verification test. No Pages deployment, preview, DNS change, merge, or production change was made.
+
+
+## Email sender requirement — 14 December 2026
+
+The owner's instruction is that **all Coki emails must use `support@ekhayatech.co.za`** for now. This includes Neon Auth verification OTPs and password-reset emails. Keep the display name as `Coki Driving School`.
+
+The Neon shared email provider cannot enforce that sender address; the provider read-back remained `auth@mail.myneon.app` after the custom sender override attempt. Do not proceed with live owner registration until the standard SMTP provider is configured and a test message confirms delivery from the required address.
+
+Required values from the mailbox/email-hosting provider:
+- SMTP hostname
+- SMTP port and encryption mode (TLS/STARTTLS)
+- SMTP username
+- SMTP password or app password
+- Confirmation that `support@ekhayatech.co.za` is authorized as the sender
+
+No SMTP credentials are stored in the repository. No test email has been sent and no production email settings have been changed.
