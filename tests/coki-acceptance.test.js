@@ -1,0 +1,93 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import { onRequest as startAttempt } from "../functions/api/attempts/start.js";
+import { onRequest as saveAnswer } from "../functions/api/attempts/[id]/answer.js";
+import { onRequest as submitAttempt } from "../functions/api/attempts/[id]/submit.js";
+import { onRequest as getAttempt } from "../functions/api/attempts/[id].js";
+import { onRequest as learnerAttempts } from "../functions/api/learner/attempts.js";
+import { onRequest as heartbeat } from "../functions/api/learner/heartbeat.js";
+import { onRequest as adminLearners } from "../functions/api/admin/learners.js";
+import { onRequest as adminPayments } from "../functions/api/admin/payments.js";
+import { onRequest as allocateAccess } from "../functions/api/admin/access.js";
+import { onRequest as revokeAccess } from "../functions/api/admin/access-revoke/[id].js";
+import { isSameOrigin, json, methodNotAllowed, readJson } from "../functions/_lib/http.js";
+
+const env = {};
+const uuid = "11111111-1111-4111-8111-111111111111";
+const request = (path, method = "GET", options = {}) => new Request(`https://coki.test${path}`, {
+  method,
+  headers: options.headers || {},
+  body: options.body
+});
+const payload = async response => ({ status: response.status, body: await response.json() });
+
+test("HTTP helpers enforce JSON, same-origin and method response contracts", async () => {
+  const same = request("/api");
+  assert.equal(isSameOrigin(same), true);
+  assert.equal(isSameOrigin(new Request("https://coki.test/api", { headers: { Origin: "https://attacker.test" } })), false);
+  const wrongType = request("/api", "POST", { body: "{}" });
+  await assert.rejects(() => readJson(wrongType), /Content-Type must be application\/json/);
+  const response = methodNotAllowed(["POST"]);
+  assert.equal(response.status, 405);
+  assert.equal(response.headers.get("allow"), "POST");
+  assert.equal((await payload(json({ ok: true }))).body.ok, true);
+});
+
+test("learner endpoints reject cross-origin writes before touching authentication", async () => {
+  const cases = [
+    [startAttempt, "/api/attempts/start", "POST", {}],
+    [heartbeat, "/api/learner/heartbeat", "POST", {}],
+    [saveAnswer, `/api/attempts/${uuid}/answer`, "PUT", { id: uuid }],
+    [submitAttempt, `/api/attempts/${uuid}/submit`, "POST", { id: uuid }]
+  ];
+  for (const [handler, path, method, params] of cases) {
+    const res = await handler({
+      request: request(path, method, { headers: { Origin: "https://attacker.test", "Content-Type": "application/json" }, body: "{}" }),
+      env,
+      params
+    });
+    assert.equal(res.status, 403, path);
+    assert.match((await res.json()).error, /Cross-origin/);
+  }
+});
+
+test("learner endpoints require a verified bearer session before database access", async () => {
+  const cases = [
+    [startAttempt, request("/api/attempts/start", "POST", { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: "demo" }) }), {}],
+    [heartbeat, request("/api/learner/heartbeat", "POST"), {}],
+    [learnerAttempts, request("/api/learner/attempts"), {}],
+    [getAttempt, request(`/api/attempts/${uuid}`), { id: uuid }],
+    [saveAnswer, request(`/api/attempts/${uuid}/answer`, "PUT", { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ questionNumber: 1, selectedOption: 0 }) }), { id: uuid }],
+    [submitAttempt, request(`/api/attempts/${uuid}/submit`, "POST"), { id: uuid }]
+  ];
+  for (const [handler, req, params] of cases) {
+    const res = await handler({ request: req, env, params });
+    assert.equal(res.status, 401, req.url);
+    assert.match((await res.json()).error, /Sign in required/);
+  }
+});
+
+test("admin endpoints reject unauthenticated requests without database access", async () => {
+  const cases = [
+    [adminLearners, request("/api/admin/learners"), {}],
+    [adminPayments, request("/api/admin/payments"), {}],
+    [adminPayments, request("/api/admin/payments", "POST", { headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) }), {}],
+    [allocateAccess, request("/api/admin/access", "POST", { headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) }), {}],
+    [revokeAccess, request(`/api/admin/access-revoke/${uuid}`, "PATCH", { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason: "Test revocation" }) }), { id: uuid }]
+  ];
+  for (const [handler, req, params] of cases) {
+    const res = await handler({ request: req, env, params });
+    assert.equal(res.status, 401, req.url);
+    assert.match((await res.json()).error, /Sign in required/);
+  }
+});
+
+test("attempt endpoints reject invalid identifiers and unsupported methods before database access", async () => {
+  const invalid = await getAttempt({ request: request("/api/attempts/not-a-uuid"), env, params: { id: "not-a-uuid" } });
+  assert.equal(invalid.status, 400);
+  const wrongMethod = await startAttempt({ request: request("/api/attempts/start", "GET"), env });
+  assert.equal(wrongMethod.status, 405);
+  const answerWrongMethod = await saveAnswer({ request: request(`/api/attempts/${uuid}/answer`, "POST"), env, params: { id: uuid } });
+  assert.equal(answerWrongMethod.status, 405);
+});
