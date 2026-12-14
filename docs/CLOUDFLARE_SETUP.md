@@ -102,3 +102,17 @@ Do not paste either value into chat or commit them to the repository. The Cloudf
 The deployment workflow does not configure application runtime secrets. Before the staging site can perform authenticated/database-backed operations, configure the Pages runtime variables listed above (`DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `SA_ID_HMAC_SECRET`) in the Cloudflare Pages project for the staging environment. Keep these server-side only.
 
 Creating this workflow does not authorise or initiate a deployment. Do not run it until the owner explicitly provides `APPROVE`.
+
+
+### Exact Cloudflare setup values
+
+Create the Pages project in the Cloudflare dashboard with:
+- Project name: `coki-driving-school`
+- Production branch: `main` (the workflow deploys only the separate `coki-staging` preview branch).
+- Framework preset: None / static site.
+- Build command: leave empty for this direct-upload workflow.
+- Build output directory: `.`
+
+Create an account-scoped custom API token named `Coki GitHub Actions Staging` with only **Account → Cloudflare Pages → Edit** permission. Cloudflare documents Pages Edit/Pages Write as the permission needed to create Pages projects and publish deployments. Do not grant DNS, Workers, Zone, or Global API Key access for this workflow.
+
+Add the token and the account ID as the two GitHub Actions repository secrets named above. The token value must be entered directly into GitHub's secret field; never send it in chat. Cloudflare's official CI guide describes this token scope and how to locate the account ID: https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/
