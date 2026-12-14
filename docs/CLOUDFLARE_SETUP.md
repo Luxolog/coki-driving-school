@@ -82,3 +82,23 @@ The designated first owner is `gozongol@gmail.com`. The owner must create the ac
 
 ## Release gate
 No Cloudflare Pages deployment, preview publication, DNS change, production release or merge to `main` is permitted without the owner's explicit approval. Approval to continue implementation work does not authorise a production release.
+
+
+## GitHub Actions staging deployment route
+
+The repository now includes `.github/workflows/cloudflare-pages-staging.yml`. It is deliberately manual-only:
+- It can run only from `implementation/neon-production-foundation`.
+- The workflow requires the exact input `APPROVE` before it proceeds.
+- It runs `npm run check` and `npm run build:cloudflare` before deployment.
+- It publishes to the Cloudflare Pages branch `coki-staging`, not the production branch.
+- It does not deploy on push, pull request, or merge.
+
+Before an authorised staging run, add these repository Actions secrets under GitHub → Settings → Secrets and variables → Actions:
+- `CLOUDFLARE_API_TOKEN` — Cloudflare API token scoped to the required Pages project/account permissions.
+- `CLOUDFLARE_ACCOUNT_ID` — Cloudflare account ID.
+
+Do not paste either value into chat or commit them to the repository. The Cloudflare Pages project `coki-driving-school` must exist in that account first. The first deployment will create/update the `coki-staging` Pages branch deployment and its preview URL.
+
+The deployment workflow does not configure application runtime secrets. Before the staging site can perform authenticated/database-backed operations, configure the Pages runtime variables listed above (`DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `SA_ID_HMAC_SECRET`) in the Cloudflare Pages project for the staging environment. Keep these server-side only.
+
+Creating this workflow does not authorise or initiate a deployment. Do not run it until the owner explicitly provides `APPROVE`.
