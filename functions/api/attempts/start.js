@@ -31,6 +31,10 @@ export async function onRequest({ request, env }) {
           and u.usage_date = (now() at time zone 'Africa/Johannesburg')::date
         where l.user_id = ${auth.user.id} and l.status = 'active'
           and (a.daily_minutes * 60 - coalesce(u.seconds_used, 0)) > 0
+          and not exists (
+            select 1 from public.assessment_attempts active_attempt
+            where active_attempt.learner_id = l.id and active_attempt.status = 'in_progress'
+          )
       ), created as (
         insert into public.assessment_attempts
           (learner_id, assessment_id, started_at, deadline_at, total_questions)
@@ -55,9 +59,10 @@ export async function onRequest({ request, env }) {
       left join public.assessment_questions q on q.assessment_id = c.assessment_id
       group by c.id, c.started_at, c.deadline_at, c.total_questions, d.code, d.title, d.pass_mark_percent
     `;
-    if (!rows.length) return json({ error: "Your account is not active, has no allocated study time, or this assessment is not available." }, 403);
+    if (!rows.length) return json({ error: "Your account is not active, has no allocated study time, already has an assessment in progress, or this assessment is not available." }, 403);
     return json({ attempt: rows[0] }, 201);
   } catch (e) {
+    if (e?.code === "23505") return json({ error: "You already have an assessment in progress. Resume or submit that assessment before starting another." }, 409);
     console.error("Coki attempt start failed:", e?.message || "unknown error");
     return json({ error: "Unable to start assessment" }, 503);
   }
