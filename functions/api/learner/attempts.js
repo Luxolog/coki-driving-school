@@ -9,7 +9,7 @@ export async function onRequest({ request, env }) {
   try {
     const sql = getSql(env);
     const rows = await sql`
-      select at.id, at.status, at.started_at, at.submitted_at,
+      select at.id, at.status, at.started_at, at.deadline_at, at.submitted_at,
         at.score, at.total_questions, at.percentage, at.passed,
         d.code, d.title
       from public.assessment_attempts at
