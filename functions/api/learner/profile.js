@@ -1,16 +1,8 @@
 import { getSql } from "../../_lib/db.js";
+import { validSouthAfricanId } from "../../_lib/identity.js";
 import { getAuthenticatedUser } from "../../_lib/auth.js";
 import { isSameOrigin, json, methodNotAllowed, readJson } from "../../_lib/http.js";
 
-function validSouthAfricanId(value) {
-  if (!/^\d{13}$/.test(value)) return false;
-  const digits = value.split("").map(Number);
-  const oddSum = digits.slice(0, 12).filter((_, i) => i % 2 === 0).reduce((s, n) => s + n, 0);
-  const evenDigits = digits.slice(0, 12).filter((_, i) => i % 2 === 1).join("");
-  const doubled = String(Number(evenDigits) * 2);
-  const evenSum = doubled.split("").reduce((s, n) => s + Number(n), 0);
-  return (10 - ((oddSum + evenSum) % 10)) % 10 === digits[12];
-}
 async function hmacId(value, secret) {
   if (!secret) throw new Error("Identity verification is not configured");
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
