@@ -15,10 +15,11 @@
 5. **Timed assessments:** server-timed attempts, answer persistence, scoring, deadline enforcement, timeout finalisation, attempt restore/history and admin deadline extension. Recent learner UI changes sequence answer saves and block manual submission while failed saves remain unresolved.
 6. **Administration:** live admin workspace for learner directory, learner details, payment recording/review, access allocation, assessment activity/configuration, reports/CSV exports and audit history.
 7. **Payments:** manual/offline payment recording and review. Confirming a payment does not grant study access; an administrator separately allocates time.
-8. **Quality checks:** automated learner/admin API acceptance tests, syntax checks, Cloudflare Functions bundle build and security scanning. Latest completed checks passed on commit `d41a0fa02776bfe398201839d2a3f082b915519c`, including expanded authentication coverage for the remaining admin routes.
+8. **Owner-approved exam settings:** Demo, Test 1 and Test 2 are configured for 60 minutes and a 90% pass mark in the implementation database; all remain unpublished. The setting is recorded in migration `0008_owner_approved_assessment_settings.sql`.
+9. **Quality checks:** automated learner/admin API acceptance tests, syntax checks, Cloudflare Functions bundle build and security scanning. Latest completed checks passed on commit `d41a0fa02776bfe398201839d2a3f082b915519c`, including expanded authentication coverage for the remaining admin routes.
 
 ## Remaining work before handover
-1. **Confirm exam rules:** owner must confirm official duration and pass mark for each assessment. Until then, keep all assessment definitions unpublished.
+1. **Exam rules:** duration and pass mark have been confirmed as 60 minutes and 90% for Demo, Test 1 and Test 2. Keep assessments unpublished until owner access and full acceptance are complete.
 2. **First owner access:** create and verify the intended owner's Neon Auth account, confirm its UUID, then run the guarded manual promotion procedure in [First Owner Setup](./FIRST_OWNER_SETUP.md). No owner has been promoted yet.
 3. **Production email:** choose/confirm the approved Coki sender address and SMTP provider, configure credentials as encrypted hosting secrets, and test verification and password-reset delivery. Do not place secrets in Git.
 4. **Database migration:** review and apply migration `0007_one_active_attempt_per_learner.sql` to the implementation branch only after explicit owner approval. It enforces one in-progress attempt per learner.
