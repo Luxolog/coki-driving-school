@@ -12,6 +12,7 @@ import { onRequest as adminPayments } from "../functions/api/admin/payments.js";
 import { onRequest as allocateAccess } from "../functions/api/admin/access.js";
 import { onRequest as revokeAccess } from "../functions/api/admin/access-revoke/[id].js";
 import { isSameOrigin, json, methodNotAllowed, readJson } from "../functions/_lib/http.js";
+import { validSouthAfricanId } from "../functions/_lib/identity.js";
 
 const env = {};
 const uuid = "11111111-1111-4111-8111-111111111111";
@@ -90,4 +91,12 @@ test("attempt endpoints reject invalid identifiers and unsupported methods befor
   assert.equal(wrongMethod.status, 405);
   const answerWrongMethod = await saveAnswer({ request: request(`/api/attempts/${uuid}/answer`, "POST"), env, params: { id: uuid } });
   assert.equal(answerWrongMethod.status, 405);
+});
+
+test("South African ID checksum validation accepts valid IDs and rejects invalid or malformed values", () => {
+  assert.equal(validSouthAfricanId("8001015009087"), true);
+  assert.equal(validSouthAfricanId("8001015009088"), false);
+  assert.equal(validSouthAfricanId("800101500908"), false);
+  assert.equal(validSouthAfricanId("80010150090A7"), false);
+  assert.equal(validSouthAfricanId(""), false);
 });
