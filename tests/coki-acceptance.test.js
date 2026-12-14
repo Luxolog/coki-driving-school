@@ -9,6 +9,16 @@ import { onRequest as learnerAttempts } from "../functions/api/learner/attempts.
 import { onRequest as heartbeat } from "../functions/api/learner/heartbeat.js";
 import { onRequest as adminLearners } from "../functions/api/admin/learners.js";
 import { onRequest as adminPayments } from "../functions/api/admin/payments.js";
+import { onRequest as adminDashboard } from "../functions/api/admin/dashboard.js";
+import { onRequest as adminAttempts } from "../functions/api/admin/attempts.js";
+import { onRequest as adminAssessments } from "../functions/api/admin/assessments.js";
+import { onRequest as adminAssessmentUpdate } from "../functions/api/admin/assessment/[code].js";
+import { onRequest as adminReports } from "../functions/api/admin/reports.js";
+import { onRequest as adminAudit } from "../functions/api/admin/audit.js";
+import { onRequest as adminLearnerDetail } from "../functions/api/admin/learner-detail/[id].js";
+import { onRequest as adminLearnerNotes } from "../functions/api/admin/learner-notes/[id].js";
+import { onRequest as adminPaymentReview } from "../functions/api/admin/payment/[id].js";
+import { onRequest as extendAttempt } from "../functions/api/admin/attempt/[id]/extend.js";
 import { onRequest as allocateAccess } from "../functions/api/admin/access.js";
 import { onRequest as revokeAccess } from "../functions/api/admin/access-revoke/[id].js";
 import { isSameOrigin, json, methodNotAllowed, readJson } from "../functions/_lib/http.js";
@@ -99,4 +109,24 @@ test("South African ID checksum validation accepts valid IDs and rejects invalid
   assert.equal(validSouthAfricanId("800101500908"), false);
   assert.equal(validSouthAfricanId("80010150090A7"), false);
   assert.equal(validSouthAfricanId(""), false);
+});
+
+test("all remaining admin workspaces and write actions require an authenticated administrator", async () => {
+  const cases = [
+    [adminDashboard, request("/api/admin/dashboard"), {}],
+    [adminAttempts, request("/api/admin/attempts"), {}],
+    [adminAssessments, request("/api/admin/assessments"), {}],
+    [adminReports, request("/api/admin/reports?type=summary"), {}],
+    [adminAudit, request("/api/admin/audit"), {}],
+    [adminLearnerDetail, request(`/api/admin/learner-detail/${uuid}`), { id: uuid }],
+    [adminLearnerNotes, request(`/api/admin/learner-notes/${uuid}`, "PATCH", { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ notes: "Test note" }) }), { id: uuid }],
+    [adminPaymentReview, request(`/api/admin/payment/${uuid}`, "PATCH", { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "confirmed" }) }), { id: uuid }],
+    [adminAssessmentUpdate, request("/api/admin/assessment/demo", "PATCH", { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ durationSeconds: 3600, passMarkPercent: 80, isPublished: false }) }), { code: "demo" }],
+    [extendAttempt, request(`/api/admin/attempt/${uuid}/extend`, "POST", { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ minutes: 5, reason: "Testing" }) }), { id: uuid }]
+  ];
+  for (const [handler, req, params] of cases) {
+    const res = await handler({ request: req, env, params });
+    assert.equal(res.status, 401, req.url);
+    assert.match((await res.json()).error, /Sign in required/);
+  }
 });
