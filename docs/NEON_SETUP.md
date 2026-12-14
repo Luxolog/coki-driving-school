@@ -15,11 +15,11 @@ Use the pooled connection string for application traffic and the restricted `cok
 ## Authentication
 Neon Managed Auth is provisioned on the implementation branch. Its current configuration is:
 - Application name: `Coki Driving School`.
-- Email/password authentication enabled.
+- Email/password authentication enabled; sign-up enabled.
 - Email verification required using OTP.
 - Automatic sign-in after successful verification enabled.
 - Password reset revokes existing sessions.
-- Trusted origin: `https://luxolog.github.io`.
+- Trusted origins: `https://luxolog.github.io` and `https://coki-driving-school.pages.dev` (the latter is the planned Pages hostname; hosting project creation/deployment is not yet verified).
 - Localhost allowed for development.
 - Current email provider: Neon shared sender, `auth@mail.myneon.app` (development/pre-production only).
 
@@ -45,7 +45,7 @@ Never use browser-visible variables for database credentials, HMAC secrets or se
 - Administrative actions affecting learners, access, payments or assessments are audited.
 
 ## Assessment configuration
-Demo, Test 1 and Test 2 are configured on the implementation branch for 60 minutes and a 90% pass mark, as approved. All assessments remain unpublished until first-owner setup and acceptance are complete.
+Demo, Test 1 and Test 2 are configured on the implementation branch for 60 minutes and a 90% pass mark, as approved. All assessments remain unpublished until first-owner setup and acceptance.
 
 ## Release constraint
 The implementation branch is for development and acceptance preparation. Do not change production secrets, merge to `main`, change DNS, or deploy to preview/production without explicit owner approval.
