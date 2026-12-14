@@ -49,3 +49,26 @@ Demo, Test 1 and Test 2 are configured on the implementation branch for 60 minut
 
 ## Release constraint
 The implementation branch is for development and acceptance preparation. Do not change production secrets, merge to `main`, change DNS, or deploy to preview/production without explicit owner approval.
+
+## Milestone 2 assessment integrity update — 14 December 2026
+
+The implementation branch database now has the additive partial unique index:
+
+```sql
+CREATE UNIQUE INDEX IF NOT EXISTS assessment_attempts_one_in_progress_per_learner
+  ON public.assessment_attempts (learner_id)
+  WHERE status = 'in_progress';
+```
+
+This enforces no more than one in-progress assessment per learner, including concurrent start requests. The Pages Function closes expired in-progress attempts and calculates their result before allowing a new attempt. The database was checked after the index was applied; there were no active attempts or learner records at that time.
+
+Manual assessment submission now requires every question to have a saved answer while the server deadline remains in the future. A timed-out assessment can still be finalized with unanswered questions counted as incorrect. The learner dashboard now recovers the server's in-progress attempt from assessment history instead of relying only on browser session storage.
+
+Validation completed on 14 December 2026:
+- Coki learner/admin acceptance workflow: passed.
+- Coki CI syntax validation: passed.
+- Cloudflare Pages Functions bundle: passed.
+- Neon index existence and definition: verified.
+- PostgreSQL EXPLAIN parsing for the expiry and submission queries: passed.
+
+These are code, build, and database-structure checks. They do not replace the real-browser learner journey or owner email-verification test. No Pages deployment, preview, DNS change, merge, or production change was made.
