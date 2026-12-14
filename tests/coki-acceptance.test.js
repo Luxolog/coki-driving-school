@@ -84,8 +84,8 @@ test("admin endpoints reject unauthenticated requests without database access", 
 });
 
 test("attempt endpoints reject invalid identifiers and unsupported methods before database access", async () => {
-  const invalid = await getAttempt({ request: request("/api/attempts/not-a-uuid"), env, params: { id: "not-a-uuid" } });
-  assert.equal(invalid.status, 400);
+  const invalidUnauthenticated = await getAttempt({ request: request("/api/attempts/not-a-uuid"), env, params: { id: "not-a-uuid" } });
+  assert.equal(invalidUnauthenticated.status, 401, "authentication is required before attempt lookup");
   const wrongMethod = await startAttempt({ request: request("/api/attempts/start", "GET"), env });
   assert.equal(wrongMethod.status, 405);
   const answerWrongMethod = await saveAnswer({ request: request(`/api/attempts/${uuid}/answer`, "POST"), env, params: { id: uuid } });
