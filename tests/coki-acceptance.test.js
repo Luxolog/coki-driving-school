@@ -172,3 +172,12 @@ test("assessment review hides answer keys until completion and admin authorizati
   assert.match(admin, /from public\.admin_members/);
   assert.match(admin, /allowedRoles\.includes\(role\)/);
 });
+
+test("first-owner bootstrap requires verified email and serializes promotion", async () => {
+  const runbook = await readFile(new URL("../docs/FIRST_OWNER_SETUP.md", import.meta.url), "utf8");
+  assert.match(runbook, /emailVerified = true/);
+  assert.match(runbook, /pg_advisory_xact_lock/);
+  assert.match(runbook, /An owner already exists/);
+  assert.match(runbook, /has not yet been registered or promoted/);
+  assert.match(runbook, /Do not create an Auth user through an administrative API/);
+});
