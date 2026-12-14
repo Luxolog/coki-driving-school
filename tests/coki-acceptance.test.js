@@ -130,3 +130,26 @@ test("all remaining admin workspaces and write actions require an authenticated 
     assert.match((await res.json()).error, /Sign in required/);
   }
 });
+
+
+import { readFile } from "node:fs/promises";
+
+test("active assessment recovery and concurrency guards remain in place", async () => {
+  const start = await readFile(new URL("../functions/api/attempts/start.js", import.meta.url), "utf8");
+  const history = await readFile(new URL("../functions/api/learner/attempts.js", import.meta.url), "utf8");
+  const portal = await readFile(new URL("../learner-portal.js", import.meta.url), "utf8");
+  const migration = await readFile(new URL("../migrations/20261214_assessment_attempt_guards.sql", import.meta.url), "utf8");
+  assert.match(start, /deadline_at <= now\(\)/);
+  assert.match(start, /not exists \(/);
+  assert.match(start, /already have an assessment in progress/);
+  assert.match(history, /at\.deadline_at/);
+  assert.match(portal, /attempts\.find\(a=>a\.status==="in_progress"\)/);
+  assert.match(migration, /CREATE UNIQUE INDEX IF NOT EXISTS assessment_attempts_one_in_progress_per_learner/);
+});
+
+test("manual submission rejects unanswered questions while timed-out submissions remain eligible", async () => {
+  const submit = await readFile(new URL("../functions/api/attempts/[id]/submit.js", import.meta.url), "utf8");
+  assert.match(submit, /s\.deadline_at <= now\(\) or s\.answered_questions = s\.total_questions/);
+  assert.match(submit, /unansweredQuestions/);
+  assert.match(submit, /}, 422\)/);
+});
