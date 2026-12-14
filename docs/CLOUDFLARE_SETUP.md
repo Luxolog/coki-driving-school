@@ -52,9 +52,10 @@ The implementation branch currently has:
 - Application name set to `Coki Driving School`.
 - Trusted origins: `https://luxolog.github.io` and `https://coki-driving-school.pages.dev`.
 - Localhost allowed for development.
-- Shared Neon email sender currently configured as `auth@mail.myneon.app`.
+- Standard SMTP provider configured with host `mail.ekhayatech.co.za`, port `465`, secure SSL/TLS, and username/sender `support@ekhayatech.co.za`.
+- Sender display name: `Coki Driving School`.
 
-The planned Pages origin is trusted by Neon Auth, but the Pages project itself has not been confirmed as created. The shared sender is suitable for development/pre-production testing only. A customer-branded sender requires the approved Coki SMTP provider details to be supplied and configured. Do not invent sender credentials or put them in source control.
+Neon Auth configuration readback confirmed these SMTP settings are saved; the password remains secret and is not stored in this repository. Neon accepted a test-email send request to the designated owner email address, but inbox receipt and the actual delivered From header have not yet been independently confirmed.
 
 Do not add wildcard origins. Add any future preview or custom hostname only after confirming its exact ownership and intended use.
 
