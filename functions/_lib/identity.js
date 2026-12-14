@@ -1,5 +1,5 @@
 export function validSouthAfricanId(value) {
-  if (!/^\\d{13}$/.test(value)) return false;
+  if (!/^\d{13}$/.test(value)) return false;
   const digits = value.split("").map(Number);
   const oddSum = digits.slice(0, 12).filter((_, i) => i % 2 === 0).reduce((sum, digit) => sum + digit, 0);
   const evenDigits = digits.slice(0, 12).filter((_, i) => i % 2 === 1).join("");
