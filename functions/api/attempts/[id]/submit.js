@@ -13,18 +13,18 @@ export async function onRequest({ request, env, params }) {
     const sql = getSql(env);
     const rows = await sql`
       with target as (
-        select at.id, at.deadline_at, at.status, d.pass_mark_percent
+        select at.id, at.deadline_at, at.status, d.pass_mark_percent, at.total_questions
         from public.assessment_attempts at
         join public.learners l on l.id = at.learner_id
         join public.assessment_definitions d on d.id = at.assessment_id
         where at.id = ${attemptId} and l.user_id = ${auth.user.id}
         for update
       ), scored as (
-        select t.id, t.deadline_at, t.status, t.pass_mark_percent,
-          count(aa.id)::integer as total_questions,
+        select t.id, t.deadline_at, t.status, t.pass_mark_percent, t.total_questions,
+          count(aa.id) filter (where aa.answered_at is not null)::integer as answered_questions,
           count(aa.id) filter (where aa.is_correct = true)::integer as score
         from target t left join public.assessment_answers aa on aa.attempt_id = t.id
-        group by t.id, t.deadline_at, t.status, t.pass_mark_percent
+        group by t.id, t.deadline_at, t.status, t.pass_mark_percent, t.total_questions
       ), updated as (
         update public.assessment_attempts at
         set status = case when s.deadline_at <= now() then 'timed_out' else 'submitted' end,
@@ -33,12 +33,32 @@ export async function onRequest({ request, env, params }) {
             passed = case when s.total_questions > 0 then (s.score::numeric / s.total_questions) * 100 >= s.pass_mark_percent else false end
         from scored s
         where at.id = s.id and s.status = 'in_progress'
+          and (s.deadline_at <= now() or s.answered_questions = s.total_questions)
         returning at.id, at.status, at.started_at, at.deadline_at, at.submitted_at,
           at.score, at.total_questions, at.percentage, at.passed
       )
       select * from updated
     `;
-    if (!rows.length) return json({ error: "Attempt not found or already submitted." }, 409);
+    if (!rows.length) {
+      const incomplete = await sql`
+        select at.id,
+          greatest(0, at.total_questions - count(aa.id) filter (where aa.answered_at is not null))::integer as unanswered_questions,
+          at.deadline_at
+        from public.assessment_attempts at
+        join public.learners l on l.id = at.learner_id
+        left join public.assessment_answers aa on aa.attempt_id = at.id
+        where at.id = ${attemptId} and l.user_id = ${auth.user.id}
+          and at.status = 'in_progress' and at.deadline_at > now()
+        group by at.id
+      `;
+      if (incomplete.length) {
+        return json({
+          error: "Answer every question before submitting. Unanswered questions remain.",
+          unansweredQuestions: Number(incomplete[0].unanswered_questions)
+        }, 422);
+      }
+      return json({ error: "Attempt not found or already submitted." }, 409);
+    }
     return json({ result: rows[0] });
   } catch (e) {
     console.error("Coki attempt submission failed:", e?.message || "unknown error");
