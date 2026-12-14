@@ -27,12 +27,16 @@ Run only after the account and UUID have been independently confirmed. This guar
 ```sql
 BEGIN;
 
-DO $$
+DO $
 DECLARE
   target_user_id uuid := 'REPLACE-WITH-VERIFIED-USER-UUID';
   verified boolean;
   existing_owners integer;
 BEGIN
+  -- Serialize first-owner bootstrap attempts so two concurrent operators
+  -- cannot both observe an empty owner table and promote separate accounts.
+  PERFORM pg_advisory_xact_lock(hashtextextended('coki:first-owner-bootstrap', 0));
+
   SELECT "emailVerified" INTO verified
   FROM neon_auth."user"
   WHERE id = target_user_id
@@ -67,3 +71,19 @@ Sign out and sign in again at the Coki admin workspace. Confirm that the dashboa
 - Never commit credentials, session tokens, or personal account data.
 - If an owner already exists, stop; do not insert another owner through this bootstrap script.
 - This script has not been executed. It is a reviewed runbook, not a completed owner promotion.
+
+
+## Current implementation-branch readiness check — 14 December 2026
+
+The implementation branch was checked read-only:
+- Neon Auth email/password sign-up is enabled.
+- Email verification is required and uses OTP.
+- Automatic sign-in after successful verification is enabled.
+- The configured sender is Neon's shared development sender, `auth@mail.myneon.app`, not a branded Coki sender.
+- The implementation branch currently has zero Auth users, zero admin members, zero learner profiles, and zero audit events.
+- No first owner has been created or promoted.
+- No SMTP credentials or branded sender have been supplied/configured.
+
+The first-owner promotion procedure now takes a transaction-scoped advisory lock before checking for an existing owner, preventing concurrent first-owner bootstrap operations.
+
+**Next manual gate:** the designated owner must register through the actual Coki application, receive and enter the OTP, and confirm the verified account. Only then can the guarded owner promotion be run against the implementation database. Do not create an Auth user through an administrative API as a substitute for the owner's password and OTP verification.
