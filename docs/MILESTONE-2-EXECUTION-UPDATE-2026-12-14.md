@@ -57,3 +57,14 @@ The implementation environment is not yet hosted for browser acceptance. The Clo
 ## Current release status
 
 **Milestone 2 is in progress, not launch-ready.** Code and database safeguards have advanced and automated checks pass, but owner activation and end-to-end browser acceptance remain release gates.
+
+## Final pull-request checks
+
+Draft PR [#7](https://github.com/Luxolog/coki-driving-school/pull/7) is open for review and remains unmerged.
+
+- Latest Coki CI on the PR head: **PASS** — project syntax validation, acceptance suite (included in the check command), and Cloudflare Pages Functions bundle completed successfully.
+- Secret-history scan: **PASS**.
+- Dependency review: **BLOCKED** — GitHub returned `403 Forbidden` from the dependency-review API. This is a repository/API permission blocker, not a reported vulnerable dependency.
+- Android APK workflow: **FAIL** — separate auxiliary workflow; not part of the learner platform acceptance path.
+
+The dependency-review permission issue still needs repository dependency-graph/API access attention before treating every repository check as green.
