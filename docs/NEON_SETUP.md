@@ -10,32 +10,42 @@
 - Default branch: `main`
 - Dedicated development branch: `implementation` (`br-delicate-grass-bhut0rrp`)
 
-Do not commit database credentials. Keep pooled `DATABASE_URL` and direct `DATABASE_URL_UNPOOLED` in the hosting provider's encrypted environment-variable store. Use the pooled URL for app traffic and direct URL for schema migrations.
+Use the pooled connection string for application traffic and the restricted `coki_app` role. Keep all connection strings in encrypted hosting settings or ignored local configuration. Never commit database credentials.
 
 ## Authentication
-Neon Managed Auth (Better Auth) is provisioned on the default branch and copied to the implementation branch. Email/password sign-in is enabled on the implementation branch with email OTP verification required. The GitHub Pages origin is currently trusted for development. Add the final production origin only after the production hostname and hosting target are confirmed.
+Neon Managed Auth is provisioned on the implementation branch. Its current configuration is:
+- Application name: `Coki Driving School`.
+- Email/password authentication enabled.
+- Email verification required using OTP.
+- Automatic sign-in after successful verification enabled.
+- Password reset revokes existing sessions.
+- Trusted origin: `https://luxolog.github.io`.
+- Localhost allowed for development.
+- Current email provider: Neon shared sender, `auth@mail.myneon.app` (development/pre-production only).
 
-Neon's shared email sender is for development/pre-production only. Configure the approved Coki/Ekhaya SMTP sender before production email verification. Do not put SMTP credentials in source control.
+The implementation branch's Neon Auth base URL and JWKS URL are available from Neon configuration. Store these as server-side runtime variables named `NEON_AUTH_BASE_URL` and `NEON_AUTH_JWKS_URL`.
 
-## Data model
-Migration `database/migrations/0001_initial_schema.sql` creates:
-- Admin membership and role records.
-- Learner profiles with privacy-preserving SA ID storage fields.
-- Admin-controlled daily access allocations and daily usage.
-- Manual payment recording and review.
-- Assessment definitions, timed attempts, answers and audit events.
+A branded production sender has not yet been configured. Before production email delivery, obtain the approved Coki SMTP host, port, username, password and sender address, then configure them in Neon Auth's email provider settings. Do not place SMTP credentials in Git or public browser variables.
 
-The SA ID must be validated server-side using the official 13-digit checksum rules. Store only an HMAC and last four digits; never persist the full ID number or expose it in logs. The HMAC key must be a server-only secret.
+## Application environment variables
+The current Pages Functions code requires:
+- `DATABASE_URL`: pooled connection string for the implementation branch, using `coki_app`.
+- `NEON_AUTH_BASE_URL`: implementation branch Neon Auth base URL.
+- `NEON_AUTH_JWKS_URL`: implementation branch JWKS URL.
+- `SA_ID_HMAC_SECRET`: high-entropy server-only key used for privacy-preserving South African ID handling.
 
-## Required environment variables
-- `DATABASE_URL`: pooled Neon connection string.
-- `DATABASE_URL_UNPOOLED`: direct Neon connection string for migrations.
-- `NEON_AUTH_BASE_URL`: branch-specific Neon Auth issuer URL.
-- `NEON_AUTH_JWKS_URL`: branch-specific Neon Auth JWKS endpoint URL.
-- `NEON_AUTH_COOKIE_SECRET`: generate a strong random secret if required by the chosen server integration.
-- `SA_ID_HMAC_SECRET`: strong server-only HMAC key.
+The migration process may require a separate direct database connection, but it is not a Pages Functions runtime variable. The application code does not currently read `DATABASE_URL_UNPOOLED` or `NEON_AUTH_COOKIE_SECRET`; do not add unused values to the hosting environment.
 
-Never use `NEXT_PUBLIC_` for database credentials, HMAC secrets, or server keys.
+Never use browser-visible variables for database credentials, HMAC secrets or server keys.
 
-## Deployment constraint
-The existing GitHub Pages site is static and cannot host trusted server-side database operations. Keep the current public learning pages intact while selecting a server-capable host for authenticated learner/admin routes and APIs. Do not publish credentials or connect a browser directly to the privileged Postgres connection.
+## Data protection
+- South African ID numbers are checksum-validated server-side.
+- The full ID number is not persisted; only a keyed HMAC and last four digits are stored.
+- Privileged database access remains server-side.
+- Administrative actions affecting learners, access, payments or assessments are audited.
+
+## Assessment configuration
+Demo, Test 1 and Test 2 are configured on the implementation branch for 60 minutes and a 90% pass mark, as approved. All assessments remain unpublished until first-owner setup and acceptance are complete.
+
+## Release constraint
+The implementation branch is for development and acceptance preparation. Do not change production secrets, merge to `main`, change DNS, or deploy to preview/production without explicit owner approval.
