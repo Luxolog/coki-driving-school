@@ -63,6 +63,10 @@ COMMIT;
 
 Replace the UUID with the exact value from the verified lookup. Review the target branch and user identity before running. Do not run this against the default/production branch during development.
 
+## Database role requirement
+
+The prepared least-privilege migration separates `coki_app` from database ownership. Once that migration has been approved and applied, the guarded owner-promotion transaction below must be run using the Neon administrative/migration role (for example `cloud_admin`), not the application runtime role `coki_app`. The runtime role is intentionally read-only on `admin_members` and must not be able to grant owner access.
+
 ## Verify owner access
 Sign out and sign in again at the Coki admin workspace. Confirm that the dashboard and owner-only assessment configuration are available. Verify the new owner appears in the admin membership table.
 
