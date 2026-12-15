@@ -100,3 +100,10 @@ Post-migration verification must confirm:
 - `coki_app` can perform required learner, payment, assessment and audit operations.
 - The public schema and application tables are owned by `coki_owner`, not `coki_app`.
 - The Cloudflare runtime connection string uses `coki_app`, never the migration owner.
+
+
+## Password recovery implementation — 15 December 2026
+
+The learner and administrator sign-in pages now include a password-recovery request flow. Both use Neon Auth's built-in `requestPasswordReset` API and direct users to the shared `reset-password.html` page, which completes the reset through Neon Auth's `resetPassword` API. The reset token is kept in page memory only and removed from the address bar after capture. The UI requires an 8–128 character password and confirmation, and the request response does not reveal whether an account exists.
+
+This is code and CI verified. Actual reset-email delivery, callback URL acceptance and successful password replacement still require an end-to-end test against the hosted implementation environment. The reset email must continue to use the saved SMTP sender `support@ekhayatech.co.za`. No SMTP credentials were added to source control.
