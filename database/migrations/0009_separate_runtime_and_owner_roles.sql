@@ -8,6 +8,12 @@ DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'coki_owner') THEN
     CREATE ROLE coki_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
+  ELSIF EXISTS (
+    SELECT 1 FROM pg_roles
+    WHERE rolname = 'coki_owner'
+      AND (rolcanlogin OR rolsuper OR rolcreatedb OR rolcreaterole)
+  ) THEN
+    RAISE EXCEPTION 'Existing coki_owner role is not a safe non-login owner role';
   END IF;
 END
 $$;
