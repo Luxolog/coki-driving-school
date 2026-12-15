@@ -23,6 +23,7 @@ import { onRequest as allocateAccess } from "../functions/api/admin/access.js";
 import { onRequest as revokeAccess } from "../functions/api/admin/access-revoke/[id].js";
 import { isSameOrigin, json, methodNotAllowed, readJson } from "../functions/_lib/http.js";
 import { validSouthAfricanId } from "../functions/_lib/identity.js";
+import { requestPasswordReset, completePasswordReset } from "../auth-recovery.js";
 
 const env = {};
 const uuid = "11111111-1111-4111-8111-111111111111";
@@ -180,4 +181,38 @@ test("first-owner bootstrap requires verified email and serializes promotion", a
   assert.match(runbook, /An owner already exists/);
   assert.match(runbook, /has not yet been registered or promoted/);
   assert.match(runbook, /Do not create an Auth user through an administrative API/);
+});
+
+test("password reset requests use the configured Coki reset page and do not expose account existence", async () => {
+  let received;
+  const auth = { requestPasswordReset: async args => { received = args; return { data: { status: true } }; } };
+  await requestPasswordReset(auth, "learner@example.com", "https://coki.test/reset-password.html");
+  assert.deepEqual(received, {
+    email: "learner@example.com",
+    redirectTo: "https://coki.test/reset-password.html"
+  });
+});
+
+test("password reset rejects weak passwords and missing tokens before calling Neon Auth", async () => {
+  let called = false;
+  const auth = { resetPassword: async () => { called = true; return { data: { status: true } }; } };
+  await assert.rejects(() => completePasswordReset(auth, "short", "valid-reset-token-123456"), /between 8 and 128/);
+  await assert.rejects(() => completePasswordReset(auth, "a-secure-password", null), /invalid or has expired/);
+  assert.equal(called, false);
+});
+
+test("password reset forwards a valid single-use token and new password to Neon Auth", async () => {
+  let received;
+  const auth = { resetPassword: async args => { received = args; return { data: { status: true } }; } };
+  await completePasswordReset(auth, "a-secure-password", "valid-reset-token-123456");
+  assert.deepEqual(received, { newPassword: "a-secure-password", token: "valid-reset-token-123456" });
+});
+
+test("password recovery database migration separates the runtime role from ownership", async () => {
+  const migration = await readFile(new URL("../database/migrations/0009_separate_runtime_and_owner_roles.sql", import.meta.url), "utf8");
+  assert.match(migration, /CREATE ROLE coki_owner NOLOGIN/);
+  assert.match(migration, /REASSIGN OWNED BY coki_app TO coki_owner/);
+  assert.match(migration, /ALTER ROLE coki_app NOCREATEDB NOCREATEROLE/);
+  assert.match(migration, /REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON TABLE public\.admin_members FROM coki_app/);
+  assert.match(migration, /ALTER DEFAULT PRIVILEGES FOR ROLE coki_owner/);
 });
