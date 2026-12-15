@@ -86,3 +86,17 @@ Verified implementation-branch settings:
 - Password: stored in Neon Auth; never expose or commit it.
 
 A test email was submitted to the previously supplied owner email address. Neon returned `success: true`; actual inbox receipt and the visible From header still require confirmation. This is an implementation-branch configuration only; no production email settings were changed.
+
+
+## Milestone 1 — runtime role hardening (prepared, not executed)
+
+A reviewed migration is available at `database/migrations/0009_separate_runtime_and_owner_roles.sql`. It separates the database/object owner (`coki_owner`, NOLOGIN) from the Pages Functions runtime role (`coki_app`), removes database/role creation privileges from the runtime role, limits it to application data operations, and makes `admin_members` read-only to the application. Future migration objects created by `coki_owner` receive the required runtime DML grants.
+
+**Execution gate:** this migration changes database ownership and privileges. It has not been run. Execute only on the Neon implementation branch after explicit `APPROVE` authorisation, using a Neon administrative connection. Do not run it as the Pages Functions runtime identity. After it is applied, migrations and first-owner bootstrap must use an administrative/migration identity; the runtime role must never be able to insert or update `admin_members`.
+
+Post-migration verification must confirm:
+- `coki_app` has `rolcreatedb=false` and `rolcreaterole=false`.
+- `coki_app` can read `admin_members` but cannot insert, update, delete or truncate it.
+- `coki_app` can perform required learner, payment, assessment and audit operations.
+- The public schema and application tables are owned by `coki_owner`, not `coki_app`.
+- The Cloudflare runtime connection string uses `coki_app`, never the migration owner.
