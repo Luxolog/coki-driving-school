@@ -1,5 +1,7 @@
 import { createAuthClient } from "https://esm.sh/@neon/auth";
+import { mountAuthRecovery } from "./auth-recovery.js";
 const auth=createAuthClient(location.origin+"/api/auth");
+mountAuthRecovery(auth, { formId: "loginForm", emailInputId: "email", messageId: "loginMessage" });
 const $=id=>document.getElementById(id);
 let bearer=null,learners=[];
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
