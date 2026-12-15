@@ -1,5 +1,7 @@
 import { createAuthClient } from "https://esm.sh/@neon/auth";
+import { mountAuthRecovery } from "./auth-recovery.js";
 const auth = createAuthClient(location.origin + "/api/auth");
+mountAuthRecovery(auth, { formId: "authForm", emailInputId: "email", messageId: "authMessage" });
 const $ = id => document.getElementById(id);
 let mode = "signin", bearer = null, learner = null, attempt = null, currentQuestion = 0, timerHandle = null, submitting = false, heartbeatHandle = null;
 const pendingAnswerSaves = new Map();
