@@ -102,6 +102,13 @@ The current source CSS caps an individual diagram at 360px wide and 260px high. 
 - The attempt API withholds correct-option indexes while an attempt is in progress and exposes answer review only after submission/timeout.
 - Learner history is used to recover an active attempt after reload.
 
+### Functional gaps found during source/schema review
+
+- **Explanations:** the `assessment_questions` table has no explanation/rationale column, and the learner answer-review API returns the correct option but no explanation. Explanations are not implemented in the audited schema/API.
+- **Randomisation:** the assessment-start query orders questions by `source_order`, and sends the stored options in their stored order. No question or answer randomisation was found in the audited attempt-start path. Randomisation is not implemented there.
+- **Multi-school tenancy:** the current public schema has no `schools` table and no school/workspace foreign key on learner, admin, assessment or access records. The current implementation is effectively a single-school Coki workspace, not yet a proven multi-school SaaS model. Do not onboard multiple independent driving schools until school tenancy, isolation and ownership mapping are designed and tested.
+- **Payment automation:** payment records are manual/offline and admin-reviewed. No payment gateway automation was evidenced in the current implementation scope.
+
 These are source/schema findings. A real browser journey against a hosted environment has not yet been completed.
 
 ## 5. Neon Auth and first-owner readiness
@@ -197,8 +204,8 @@ No Central integration endpoint or mapping has been proven end-to-end in this au
 5. Confirm SMTP inbox delivery and password-reset callback behaviour.
 6. Verify the Cloudflare Pages project, runtime variables and exact branch environment. Control the external automatic PR-preview integration before further PR activity.
 7. Complete real browser acceptance for learner registration, profile approval, access allocation, one-question-at-a-time image display, answer save/retry, next/previous, reload/resume, timed submission, scoring, answer review, results and admin management.
-8. Define and test the K53-to-Central school/workspace, entitlement and reporting contract without moving K53 operational data.
-9. Keep all assessments unpublished until first-owner setup and full acceptance are complete.
+10. Define and test the K53-to-Central school/workspace, entitlement and reporting contract without moving K53 operational data.
+11. Keep all assessments unpublished until first-owner setup and full acceptance are complete.
 
 ## 12. Safety boundary
 
